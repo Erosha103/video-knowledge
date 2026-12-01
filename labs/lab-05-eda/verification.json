@@ -1,9 +1,19 @@
 {
-  "notebook_cells_executed": 11,
+  "review_date": "2026-12-01",
+  "notebook_cells_executed": 12,
   "embedded_figures": 6,
+  "quality_checks": 25,
+  "field_profile_rows": 42,
   "standalone_exit": 0,
+  "no_stderr": true,
+  "empty_folder_download_verified": true,
   "isolated_results_identical": true,
   "six_method_requirements_reviewed": true,
   "self_check_answer_in_notebook": true,
-  "typical_errors_reviewed": true
+  "typical_errors_reviewed": 4,
+  "teacher_feedback_reviewed": true,
+  "data_version": "1.1",
+  "data_card_revision": "2.1",
+  "dataset_bytes_unchanged": true,
+  "independent_evaluation_ready": false
 }

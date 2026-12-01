@@ -1,4 +1,4 @@
-# ЛР 5. Те же вычисления, что в notebook. Запуск: python eda.py
+# ЛР 5. Вычисления notebook. Запуск: python eda.py
 
 from pathlib import Path
 from itertools import combinations
@@ -17,7 +17,8 @@ except ImportError:
     def Markdown(x): return x
     def HTML(x): return x
 
-BASE_URL = 'https://raw.githubusercontent.com/Erosha103/video-knowledge/main/labs/lab-05-eda/'
+DATA_SNAPSHOT_COMMIT = '6c16802986e57ed07c7ea791627d58a2ca095fa8'
+BASE_URL = f'https://raw.githubusercontent.com/Erosha103/video-knowledge/{DATA_SNAPSHOT_COMMIT}/labs/lab-05-eda/'
 ROOT = Path.cwd()
 # Скрипт запускается из своей папки; notebook использует текущую папку Jupyter.
 if '__file__' in globals():
@@ -92,26 +93,81 @@ required=['card_id','title','description','tags','category_gold','source_id','so
           'variant','split','language','synthetic','author_group','rights_status','license',
           'distribution_scope','annotation_status','created_at','dataset_version','control_case','content_sha256']
 string_fields=[f for f in required if f not in ['tags','variant','synthetic','control_case']]
-def invalid_record(r):
+
+# Значения взяты из схемы ЛР 4, а не подобраны по результату анализа.
+domains={
+    'category_gold':set(CATS), 'split':set(SPLITS),
+    'source_id':{'S01','S02'}, 'language':{'ru'},
+    'author_group':{'single_ai_assisted_study_set'},
+    'rights_status':{'demo_allowed','unknown'}, 'license':{'no_open_license'},
+    'distribution_scope':{'educational_bundle_only'},
+    'annotation_status':{'draft_constructed'}, 'dataset_version':{'1.1'},
+}
+def empty_value(v):
+    return v is None or (isinstance(v,str) and not v.strip()) or (isinstance(v,list) and not v)
+
+def type_ok(field,value):
+    if field in string_fields: return isinstance(value,str)
+    if field=='tags': return isinstance(value,list) and all(isinstance(t,str) and t.strip() for t in value)
+    if field=='variant': return type(value) is int
+    return type(value) is bool
+
+def field_errors(r, clean_scope=False):
     bad=[]
     for f in required:
-        if f not in r: bad.append('нет '+f)
-    for f in string_fields:
-        if not isinstance(r.get(f),str) or not r.get(f,'').strip(): bad.append('текст '+f)
-    if not isinstance(r.get('tags'),list) or not r['tags'] or any(not isinstance(t,str) or not t.strip() for t in r.get('tags',[])): bad.append('tags')
-    if type(r.get('variant')) is not int or r['variant'] not in [1,2,3]: bad.append('variant')
-    if type(r.get('synthetic')) is not bool or type(r.get('control_case')) is not bool: bad.append('boolean')
-    if r.get('category_gold') not in CATS or r.get('split') not in SPLITS: bad.append('enum')
-    if r.get('rights_status')!='demo_allowed' or r.get('dataset_version')!='1.1': bad.append('допуск/версия')
-    if not re.fullmatch(r'VK\d{3}',r.get('card_id','')): bad.append('ID')
-    if not re.fullmatch(r'G\d{2}',r.get('source_group','')): bad.append('группа')
-    if not re.fullmatch(r'[0-9a-f]{64}',r.get('content_sha256','')): bad.append('hash')
+        v=r.get(f)
+        if f not in r or empty_value(v):
+            bad.append((f,'missing')); continue
+        if not type_ok(f,v):
+            bad.append((f,'type')); continue
+        if f in domains and v not in domains[f]: bad.append((f,'value'))
+    if type(r.get('variant')) is int and r['variant'] not in [1,2,3]: bad.append(('variant','value'))
+    for f,pattern in [('card_id',r'(?:VK(?:00[1-9]|0[1-3][0-9]|04[0-8])|CONTROL_(?:DUP_[1-3]|RIGHTS_[12]|EMPTY))'),
+                      ('source_group',r'G(?:0[1-9]|1[0-6])'),('content_sha256',r'[0-9a-f]{64}')]:
+        v=r.get(f)
+        if isinstance(v,str) and v.strip() and not re.fullmatch(pattern,v): bad.append((f,'format'))
     try:
-        if date.fromisoformat(r['created_at']).isoformat()!=r['created_at']: bad.append('date format')
-    except (ValueError,KeyError,TypeError): bad.append('date')
+        if date.fromisoformat(r['created_at']).isoformat()!=r['created_at']: bad.append(('created_at','format'))
+    except (ValueError,KeyError,TypeError): bad.append(('created_at','format'))
+    expected_url={'S01':'generated:data/topics.json','S02':'generated:prepare_data.py'}.get(r.get('source_id'))
+    if expected_url is not None and r.get('source_url')!=expected_url: bad.append(('source_url','relation'))
+    if r.get('synthetic') is not True: bad.append(('synthetic','value'))
+    if clean_scope:
+        if r.get('rights_status')!='demo_allowed': bad.append(('rights_status','clean_rule'))
+        if r.get('control_case') is not False: bad.append(('control_case','clean_rule'))
+        if r.get('source_id')!='S01': bad.append(('source_id','clean_rule'))
+        if not isinstance(r.get('card_id'),str) or not r['card_id'].startswith('VK'): bad.append(('card_id','clean_rule'))
     return bad
 
-format_errors={r['card_id']:invalid_record(r) for r in clean_records if invalid_record(r)}
+field_profile_rows=[]; schema_issues=[]
+for scope,records in [('raw',raw_records),('clean',clean_records)]:
+    all_issues=[(r['card_id'],f,kind) for r in records for f,kind in field_errors(r,scope=='clean')]
+    for cid,f,kind in all_issues: schema_issues.append({'scope':scope,'card_id':cid,'field':f,'issue':kind})
+    for field in required:
+        field_profile_rows.append({'scope':scope,'field':field,'records':len(records),
+            'absent':sum(field not in r for r in records),
+            'null':sum(field in r and r[field] is None for r in records),
+            'empty':sum(field in r and r[field] is not None and empty_value(r[field]) for r in records),
+            'wrong_type':sum(field in r and r[field] is not None and not type_ok(field,r[field]) for r in records),
+            'invalid_value_or_format':sum(f==field and kind not in ['missing','type'] for _,f,kind in all_issues)})
+field_profile=pd.DataFrame(field_profile_rows)
+field_profile.to_csv(RESULTS/'field_quality_profile.csv',index=False)
+pd.DataFrame(schema_issues,columns=['scope','card_id','field','issue']).to_csv(RESULTS/'schema_issues.csv',index=False)
+format_errors={r['card_id']:field_errors(r,True) for r in clean_records if field_errors(r,True)}
+display(Markdown('### Проверки каждого обязательного поля\n\n'+table_md(field_profile)))
+print('Нарушения схемы raw:',[r for r in schema_issues if r['scope']=='raw'])
+assert {(r['card_id'],r['field'],r['issue']) for r in schema_issues if r['scope']=='raw'}=={('CONTROL_EMPTY','description','missing')}
+# unknown допустим как значение raw, но исключается отдельным правилом допуска.
+group_audit=clean.groupby('source_group').agg(cards=('card_id','size'),variants=('variant','nunique'),
+    categories=('category_gold','nunique'),splits=('split','nunique')).reset_index()
+group_audit['valid']=(group_audit.cards==3)&(group_audit.variants==3)&(group_audit.categories==1)&(group_audit.splits==1)
+group_audit.to_csv(RESULTS/'group_quality.csv',index=False)
+assert group_audit.valid.all()
+assert all(set(r)==set(required) for r in raw_records+clean_records)
+hash_mismatches=sum(r['content_sha256']!=sha_text(r) for r in raw_records+clean_records)
+manifest_mismatches=int((clean[manifest_cols].astype(str)!=pd.read_csv(ROOT/'data/split_manifest.csv').astype(str)).any(axis=1).sum())
+assert hash_mismatches==manifest_mismatches==0
+
 overlaps=[]
 for a,b in combinations(SPLITS,2):
     row={'пара':a+'/'+b}
@@ -248,10 +304,13 @@ for cid,note in example_notes.items():
     reason=exclusions.loc[exclusions.card_id==cid,'reason'].tolist()
     row={'card_id':cid,'category':r['category_gold'],'split':r['split'],'title':r['title'],
          'description':r['description'],'rights':r['rights_status'],'hash':sha_text(r),
-         'result':reason[0] if reason else 'сохранена','interpretation':note}
+         'result':reason[0] if reason else 'сохранена','interpretation':note,
+         'source_group':r['source_group'],'n_chars':len(text_of(r)),
+         'length_flag':bool(len(text_of(r))<low or len(text_of(r))>high)}
     review.append(row)
     display(HTML('<div style="border:1px solid #bbb;padding:12px;margin:10px 0">'
         +'<b>'+html.escape(cid+' | '+r['category_gold']+' | '+row['result'])+'</b>'
+        +'<p>'+html.escape(f"split={r['split']}; группа={r['source_group']}; символов={row['n_chars']}; IQR-флаг={row['length_flag']}")+'</p>'
         +'<p><b>'+html.escape(r['title'])+'</b></p><p>'+html.escape(r['description'] or '[ПУСТОЕ ОПИСАНИЕ]')+'</p>'
         +'<p>'+html.escape(note)+'</p></div>'))
 pd.DataFrame(review).to_csv(RESULTS/'example_review.csv',index=False)
@@ -270,25 +329,38 @@ check('Повторы ID','raw / clean',f'{raw.card_id.duplicated().sum()} / {cl
 check('Повторы нормализованного входа','raw / clean',f'{raw_flags[1]} / {clean_flags[1]}','КОНТРОЛЬ','Три дубля исключены, оригиналы сохранены')
 check('Неизвестный допуск','raw / clean',f'{raw_flags[2]} / {clean_flags[2]}','КОНТРОЛЬ','Две контрольные записи исключены')
 check('Обязательные поля, типы, enum, даты, версия','clean 48',len(format_errors),'ПРОЙДЕНО','Не принимать неверную структуру и форматы')
-check('Согласованность хешей и split_manifest','raw 54 / clean 48','0 расхождений','ПРОЙДЕНО','Входные файлы защищены SHA-256')
-check('Баланс и независимые темы','clean 48','12 карточек и 4 темы на класс','ОГРАНИЧЕНИЕ','Расширить реальные темы, не только варианты')
+check('Согласованность хешей и split_manifest','raw 54 / clean 48',f'хеши: {hash_mismatches}; manifest: {manifest_mismatches}','ПРОЙДЕНО','Входные файлы защищены SHA-256')
+check('Баланс и независимые темы','clean 48','; '.join(f'{c}: {int(coverage.loc[c,"карточек"])} карточек / {int(coverage.loc[c,"тем"])} темы' for c in CATS),'ОГРАНИЧЕНИЕ','Расширить реальные темы, не только варианты')
 check('Выбросы длины train-IQR','raw / clean',f'{int(raw.length_flag.sum())} / {int(clean.length_flag.sum())}; границы {low:.2f}-{high:.2f}','ПРОСМОТР','Чистые выбросы просмотрены; автоматического удаления нет')
 for field in ['card_id','source_group','content_sha256']:
     check('Пересечение '+field,'три пары split',f'максимум {max(r[field] for r in overlaps)}','ПРОЙДЕНО','Сохранить тематическое разделение')
-check('Близость текстов между split','720 пар',f'max={cross.ratio.max():.6f}; >=0.85: {int(sum(cross.ratio>=.85))}','ПРОСМОТР','Смотреть кандидатов, не считать семантической гарантией')
-check('Повтор author_group','три пары split','по 1 общей группе','ОГРАНИЧЕНИЕ','Нужны новые реальные авторы; независимость не подтверждена')
-check('Повтор source_id','три пары split','по 1 общему S01','ОГРАНИЧЕНИЕ','Нужны независимые источники')
+check('Близость текстов между split',f'{len(cross)} пар',f'max={cross.ratio.max():.6f}; >=0.85: {int(sum(cross.ratio>=.85))}','ПРОСМОТР','Смотреть кандидатов, не считать семантической гарантией')
+check('Повтор author_group','три пары split','; '.join(f'{r["пара"]}: {r["author_group"]}' for r in overlaps),'ОГРАНИЧЕНИЕ','Нужны новые реальные авторы; независимость не подтверждена')
+check('Повтор source_id','три пары split','; '.join(f'{r["пара"]}: {r["source_id"]}' for r in overlaps),'ОГРАНИЧЕНИЕ','Нужны независимые источники')
 check('Proxy: диапазон ID и категория','clean 48',f'условная чистота {proxy_purity:.2f}','РИСК','В X только title и description; исключить метаданные')
 check('Папки классов, имена файлов, серии','два JSONL, текстовые карточки','общие файлы; серий кадров нет','ПРОЙДЕНО','Пути не подавать модели; source_group проверен')
 check('Синтетическое происхождение','clean 48',f'{int(clean.synthetic.sum())}/48','ОГРАНИЧЕНИЕ','Не заявлять качество на реальных клиентах')
 check('Независимая проверка меток','clean 48',dict(Counter(clean.annotation_status)),'ОГРАНИЧЕНИЕ','category_gold пока черновая; нужен пилот разметки')
-check('Язык, период, разнообразие','clean 48','только ru, 2026-11-26, один способ создания','ОГРАНИЧЕНИЕ','Добавить реальные стили, периоды и сложные случаи')
-check('Лицензия и границы распространения','clean 48','demo_allowed; no_open_license; educational_bundle_only','ОГРАНИЧЕНИЕ','Учебный просмотр, открытая лицензия не объявлена')
+check('Язык, период, разнообразие','clean 48',f'языки: {sorted(clean.language.unique())}; даты: {sorted(clean.created_at.unique())}; авторских групп: {clean.author_group.nunique()}','ОГРАНИЧЕНИЕ','Добавить реальные стили, периоды и сложные случаи')
+check('Лицензия и границы распространения','clean 48',str({f:sorted(clean[f].unique()) for f in ['rights_status','license','distribution_scope']}),'ОГРАНИЧЕНИЕ','Учебный просмотр, открытая лицензия не объявлена')
 check('Разрешения/повреждения изображений','все записи','нет изображений или видео','НЕ ПРИМЕНИМО','Не выдумывать размеры и качество медиа; смотреть полный текст')
+missing_clean=int(field_profile.loc[field_profile.scope=='clean',['absent','null','empty']].to_numpy().sum())
+check('Пропуски по каждому из 21 поля','raw 54 / clean 48',
+      f'clean: {missing_clean}; raw: пустое description={int(field_profile.query("scope == 'raw' and field == 'description'")["empty"].sum())}',
+      'ПРОЙДЕНО','Полный профиль и нарушения сохранены в field_quality_profile.csv и schema_issues.csv')
+check('Согласованность вариантов внутри темы','16 тематических групп',
+      f'проблемных групп: {int((~group_audit.valid).sum())}', 'ПРОЙДЕНО',
+      'В группе три разных variant, одна категория и один split')
+technical_ready=not format_errors and not missing_clean and hash_mismatches==manifest_mismatches==0 and bool(group_audit.valid.all())
+independent_ready=False  # нет новых авторов, реальных данных и независимой проверки меток
+check('Готовность к техническому пилоту / независимой оценке','clean 48',
+      f'{technical_ready} / {independent_ready}', 'ОГРАНИЧЕНИЕ',
+      'Допустима проверка процедуры; до независимой оценки нужны новые источники и проверка меток')
 quality=pd.DataFrame(checks)
 quality.to_csv(RESULTS/'quality_checks.csv',index=False)
 display(Markdown(table_md(quality)))
-summary={'analysis_date':'2026-12-01','dataset_version':'1.1','data_card_revision':'2.0','raw':len(raw),'clean':len(clean),
+summary={'analysis_date':'2026-12-01','dataset_version':'1.1','data_card_revision':'2.1','data_snapshot_commit':DATA_SNAPSHOT_COMMIT,
+         'technical_pilot_ready':technical_ready,'independent_evaluation_ready':independent_ready,'raw':len(raw),'clean':len(clean),
          'source_groups':int(clean.source_group.nunique()),'class_counts':{c:int((clean.category_gold==c).sum()) for c in CATS},
          'exclusions':{k:int(v) for k,v in exclusions.reason.value_counts().items()},'split_overlaps':overlaps,
          'length_train_iqr_bounds':[low,high],'clean_length_flags':int(clean.length_flag.sum()),
@@ -299,22 +371,22 @@ summary={'analysis_date':'2026-12-01','dataset_version':'1.1','data_card_revisio
 write_json(RESULTS/'eda_summary.json',summary)
 (ROOT/'quality_review.md').write_text('# Проверки качества и решения\n\n'+table_md(quality)+'\n\nПолные примеры: results/example_review.csv и выводы notebook. Все шесть исключений - намеренные контрольные дефекты. Нули технических ошибок не подтверждают качество черновых меток.\n',encoding='utf-8')
 
-data_card=f"""# Data Card 2.0. Карточки видеопроизводства после EDA
+data_card=f"""# Data Card 2.1. Карточки видеопроизводства после EDA
 
 ## Назначение
 Я готовлю классификацию карточек системы управления знаниями для видео и моушн-графики. Объект - текстовая инструкция. Вход модели: только title и description. Цель: одна из четырёх категорий - Подготовка, Монтаж, Моушн-графика, Экспорт. ID, теги, группы, источник, split, хеш и категория не входят в X. На этом этапе модель не обучалась; план следующего этапа - DummyClassifier, TF-IDF + LogisticRegression, TF-IDF + MultinomialNB, macro-F1 и показатели по классам.
 
 ## Версия и происхождение
-Данные 1.1, тексты от 26.11.2026; снимок метаданных ЛР 4 от 01.12.2026. Паспорт обновлён 01.12.2026 до редакции 2.0. Тексты и split в ЛР 5 не изменены. Все 48 чистых карточек синтетические, подготовлены с помощью ИИ; S01, author_group=single_ai_assisted_study_set. Исходные формулировки сохранены в data/topics.json. Новая генерация при запуске не происходит. Шесть S02 - искусственные контрольные дефекты. Старые четыре карточки прототипа не импортированы; 400 реальных карточек из плана ЛР 2 пока не собраны. Подробности: provenance/sources_lab4.md и provenance/schema_lab4.md. Старый паспорт: provenance/data_card_lab4.md.
+Данные 1.1, тексты от 26.11.2026; снимок метаданных ЛР 4 от 01.12.2026. Паспорт обновлён 01.12.2026 до редакции 2.1 после повторного аудита. Тексты и split в ЛР 5 не изменены. Загрузка закреплена за commit {DATA_SNAPSHOT_COMMIT}, контрольные суммы восьми файлов проверяются до расчётов. Все 48 чистых карточек синтетические, подготовлены с помощью ИИ; S01, author_group=single_ai_assisted_study_set. Исходные формулировки сохранены в data/topics.json. Новая генерация при запуске не происходит. Шесть S02 - искусственные контрольные дефекты. Старые четыре карточки прототипа не импортированы; 400 реальных карточек из плана ЛР 2 пока не собраны. Подробности: provenance/sources_lab4.md и provenance/schema_lab4.md. Старый паспорт: provenance/data_card_lab4.md.
 
 ## Состав и разметка
 Raw: {len(raw)}; clean: {len(clean)}. По 12 карточек на категорию, по четыре темы на категорию, всего 16 тем и три варианта на тему. Все тексты ru, созданы в один день. category_gold означает черновую метку, annotation_status=draft_constructed; независимой проверки человеком нет. Варианты тем не считаю независимыми источниками. Содержательный просмотр в EDA не заменяет экспертизу меток.
 
 ## Предобработка и выполненные проверки
-Я повторил очистку: допуск, непустые title/description, повтор нормализованного входа. Нормализация NFC, casefold и схлопывание пробелов. Исключены 3 дубля, 2 unknown и 1 пустое описание; все шесть были добавлены намеренно. Журнал: data/exclusions.csv и results/exclusions_recomputed.csv, результаты совпали. Доли этих дефектов не оценивают реальную загрязнённость базы. Clean: 0 повторов ID и входных хешей, 0 некорректных обязательных полей/форматов. Снимки проверяются SHA-256 перед запуском. Полная таблица: results/quality_checks.csv и quality_review.md.
+Я повторил очистку: допуск, непустые title/description, повтор нормализованного входа. Нормализация NFC, casefold и схлопывание пробелов. Исключены 3 дубля, 2 unknown и 1 пустое описание; все шесть были добавлены намеренно. Журнал: data/exclusions.csv и results/exclusions_recomputed.csv, результаты совпали. Доли этих дефектов не оценивают реальную загрязнённость базы. Clean: 0 повторов ID и входных хешей, 0 некорректных обязательных полей/форматов. Снимки проверяются SHA-256 перед запуском. Полная таблица: results/quality_checks.csv и quality_review.md. Дополнительно вычислен профиль каждого из 21 обязательного поля для raw и clean, сохранены нарушения схемы и проверка согласованности 16 тем: results/field_quality_profile.csv, results/schema_issues.csv, results/group_quality.csv. unknown является допустимым значением raw, но запись не проходит фильтр допуска. В clean пропусков по всем полям: {missing_clean}.
 
 ## Выборки и утечки
-Train 24 (8 тем, по 6 карточек класса), validation 12 (4 темы, по 3), test 12 (4 темы, по 3). Между каждой парой split: 0 общих ID, тем и точных входных хешей, но 1 общий источник и 1 общая авторская группа. Тематическое разделение сохранено, независимость по авторам и происхождению не подтверждена. Test уже просмотрен в аудите качества; будущие настройки по нему не подбираю, для внешней оценки нужен новый реальный holdout.
+Train 24 (8 тем, по 6 карточек класса), validation 12 (4 темы, по 3), test 12 (4 темы, по 3). Между каждой парой split: 0 общих ID, тем и точных входных хешей, но 1 общий источник и 1 общая авторская группа. Тематическое разделение сохранено, независимость по авторам и происхождению не подтверждена. Разделить единственный способ создания на независимых авторов перемешиванием нельзя. До появления новых источников я сохраняю split только для технического пилота; к независимой оценке набор пока не готов. Test уже просмотрен в аудите качества; будущие настройки по нему не подбираю, для внешней оценки нужен новый реальный holdout.
 
 Проверены все 1128 пар clean, включая {len(cross)} межвыборочных. Скрининг - max двух направлений SequenceMatcher с autojunk=False, не семантическая метрика. Между split max={cross.ratio.max():.6f}, пар >=0.85: {int(sum(cross.ratio>=.85))}. Пара {top.card_a}/{top.card_b} просмотрена полностью: разные проверки итогового файла, движения и звука. Отсутствие пороговых пар не гарантирует отсутствия смысловой утечки. При подтверждённой утечке нужно объединить группы, изменить версию split и оценивать заново.
 
@@ -333,3 +405,27 @@ Train 24 (8 тем, по 6 карточек класса), validation 12 (4 те
 """
 (ROOT/'data_card_update.md').write_text(data_card,encoding='utf-8')
 display(Markdown(data_card))
+
+# Проверяю сдаваемые артефакты, а не только наличие разделов в тексте.
+figure_names=['01_coverage','02_lengths','03_splits','04_quality','05_similarity','06_proxy']
+assert all((FIGURES/(name+'.svg')).stat().st_size>1000 for name in figure_names)
+assert len(pairs)==len(clean)*(len(clean)-1)//2 and len(cross)==720
+assert set(exclusions.card_id)=={r['card_id'] for r in raw_records if r['control_case']}
+assert set(exclusions.card_id)<=set(example_notes)
+assert set(clean.loc[clean.length_flag,'card_id'])<=set(example_notes)
+assert {r['category'] for r in review if r['card_id'] in ['VK001','VK013','VK025','VK037']}==set(CATS)
+assert len(field_profile)==2*len(required)==42 and missing_clean==0
+assert set(X.columns)=={'title','description'} and 'category_gold' not in X
+assert technical_ready and not independent_ready
+artifact_checks={
+    'requirements_reviewed':6,'eda_questions':7,'figures':len(figure_names),
+    'quality_checks':len(quality),'field_profile_rows':len(field_profile),
+    'raw_issues':[r for r in schema_issues if r['scope']=='raw'],
+    'all_control_cases_shown':True,'all_clean_length_flags_shown':True,
+    'all_cross_split_pairs_screened':True,'data_unchanged_from_lab4':True,
+    'technical_pilot_ready':technical_ready,'independent_evaluation_ready':independent_ready,
+    'human_labels_verified':False,'model_trained':False,
+    'snapshot_commit':DATA_SNAPSHOT_COMMIT,
+}
+write_json(RESULTS/'submission_self_check.json',artifact_checks)
+display(Markdown('**Повторная самопроверка:** выполнены проверки файлов шести графиков, всех контрольных и пограничных примеров, профиля 21 поля и допустимого входа модели. Технический пилот возможен. Независимая оценка на реальных авторах пока невозможна.'))

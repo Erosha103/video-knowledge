@@ -1,0 +1,24 @@
+{
+  "requirements_reviewed": 6,
+  "eda_questions": 7,
+  "figures": 6,
+  "quality_checks": 25,
+  "field_profile_rows": 42,
+  "raw_issues": [
+    {
+      "scope": "raw",
+      "card_id": "CONTROL_EMPTY",
+      "field": "description",
+      "issue": "missing"
+    }
+  ],
+  "all_control_cases_shown": true,
+  "all_clean_length_flags_shown": true,
+  "all_cross_split_pairs_screened": true,
+  "data_unchanged_from_lab4": true,
+  "technical_pilot_ready": true,
+  "independent_evaluation_ready": false,
+  "human_labels_verified": false,
+  "model_trained": false,
+  "snapshot_commit": "6c16802986e57ed07c7ea791627d58a2ca095fa8"
+}

@@ -1,7 +1,10 @@
 {
   "analysis_date": "2026-12-01",
   "dataset_version": "1.1",
-  "data_card_revision": "2.0",
+  "data_card_revision": "2.1",
+  "data_snapshot_commit": "6c16802986e57ed07c7ea791627d58a2ca095fa8",
+  "technical_pilot_ready": true,
+  "independent_evaluation_ready": false,
   "raw": 54,
   "clean": 48,
   "source_groups": 16,

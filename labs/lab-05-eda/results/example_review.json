@@ -8,7 +8,10 @@
     "rights": "demo_allowed",
     "hash": "ccea061fb41c495f75f2fde1f49126fcf8f618e7e002246a327388e0f6a86efe",
     "result": "сохранена",
-    "interpretation": "Подготовка: нужно определить аудиторию и цель до монтажа."
+    "interpretation": "Подготовка: нужно определить аудиторию и цель до монтажа.",
+    "source_group": "G01",
+    "n_chars": 192,
+    "length_flag": false
   },
   {
     "card_id": "VK013",
@@ -19,7 +22,10 @@
     "rights": "demo_allowed",
     "hash": "b06aa83c4813cf204498de7b8d5ecd5593d8ef11135d01939ce446b7bed43d86",
     "result": "сохранена",
-    "interpretation": "Монтаж: речь начинается до смены изображения, это работа со стыком сцен."
+    "interpretation": "Монтаж: речь начинается до смены изображения, это работа со стыком сцен.",
+    "source_group": "G05",
+    "n_chars": 188,
+    "length_flag": false
   },
   {
     "card_id": "VK025",
@@ -30,7 +36,10 @@
     "rights": "demo_allowed",
     "hash": "f7a4924ffba52295dcab5092379cebf25011fd6300b517cbfeecee344ad2a43f",
     "result": "сохранена",
-    "interpretation": "Моушн-графика: точка опоры управляет вращением графического объекта."
+    "interpretation": "Моушн-графика: точка опоры управляет вращением графического объекта.",
+    "source_group": "G09",
+    "n_chars": 198,
+    "length_flag": false
   },
   {
     "card_id": "VK037",
@@ -41,7 +50,10 @@
     "rights": "demo_allowed",
     "hash": "318e08c2d176570e8b4a3a001db256bc8500af4b96d98fe09136cbe98cc53a49",
     "result": "сохранена",
-    "interpretation": "Экспорт: проверяется частота кадров готового файла."
+    "interpretation": "Экспорт: проверяется частота кадров готового файла.",
+    "source_group": "G13",
+    "n_chars": 229,
+    "length_flag": true
   },
   {
     "card_id": "CONTROL_DUP_1",
@@ -52,7 +64,10 @@
     "rights": "demo_allowed",
     "hash": "ccea061fb41c495f75f2fde1f49126fcf8f618e7e002246a327388e0f6a86efe",
     "result": "duplicate_text",
-    "interpretation": "Точный дубль VK001: другой ID, тот же нормализованный текст и хеш."
+    "interpretation": "Точный дубль VK001: другой ID, тот же нормализованный текст и хеш.",
+    "source_group": "G01",
+    "n_chars": 192,
+    "length_flag": false
   },
   {
     "card_id": "CONTROL_DUP_2",
@@ -63,7 +78,10 @@
     "rights": "demo_allowed",
     "hash": "b06aa83c4813cf204498de7b8d5ecd5593d8ef11135d01939ce446b7bed43d86",
     "result": "duplicate_text",
-    "interpretation": "Точный дубль VK013: исключён по содержанию, а не по ID."
+    "interpretation": "Точный дубль VK013: исключён по содержанию, а не по ID.",
+    "source_group": "G05",
+    "n_chars": 188,
+    "length_flag": false
   },
   {
     "card_id": "CONTROL_DUP_3",
@@ -74,7 +92,10 @@
     "rights": "demo_allowed",
     "hash": "f7a4924ffba52295dcab5092379cebf25011fd6300b517cbfeecee344ad2a43f",
     "result": "duplicate_text",
-    "interpretation": "Точный дубль VK025: намеренная проверка фильтра."
+    "interpretation": "Точный дубль VK025: намеренная проверка фильтра.",
+    "source_group": "G09",
+    "n_chars": 198,
+    "length_flag": false
   },
   {
     "card_id": "CONTROL_RIGHTS_1",
@@ -85,7 +106,10 @@
     "rights": "unknown",
     "hash": "a976ea4aad76c0f96b22f8ed74a9b42a2de287ff001de7d5d3598bdf3ebf8803",
     "result": "unknown_rights",
-    "interpretation": "Искусственно задан unknown: текст есть, внутреннего допуска нет."
+    "interpretation": "Искусственно задан unknown: текст есть, внутреннего допуска нет.",
+    "source_group": "G01",
+    "n_chars": 80,
+    "length_flag": true
   },
   {
     "card_id": "CONTROL_RIGHTS_2",
@@ -96,7 +120,10 @@
     "rights": "unknown",
     "hash": "ed8fac349964ea01c8962101918afda0fc47d0976c7cce9ea7e9d0e41ecd15a7",
     "result": "unknown_rights",
-    "interpretation": "Второй контроль unknown: не является реальным спором о чужих правах."
+    "interpretation": "Второй контроль unknown: не является реальным спором о чужих правах.",
+    "source_group": "G01",
+    "n_chars": 80,
+    "length_flag": true
   },
   {
     "card_id": "CONTROL_EMPTY",
@@ -107,7 +134,10 @@
     "rights": "demo_allowed",
     "hash": "7161eb1e1b60f66305d6b1779f3d7e6dc635e29711b29ae301c9930e68112174",
     "result": "missing_text",
-    "interpretation": "Пустое описание: вход неполон, исключён с журналом."
+    "interpretation": "Пустое описание: вход неполон, исключён с журналом.",
+    "source_group": "G01",
+    "n_chars": 23,
+    "length_flag": true
   },
   {
     "card_id": "VK021",
@@ -118,7 +148,10 @@
     "rights": "demo_allowed",
     "hash": "bee439d0bca0575fc6a823d0af106a8a3e1e192bc57776a7e42cd8a3afd86780",
     "result": "сохранена",
-    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет."
+    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет.",
+    "source_group": "G07",
+    "n_chars": 224,
+    "length_flag": true
   },
   {
     "card_id": "VK036",
@@ -129,7 +162,10 @@
     "rights": "demo_allowed",
     "hash": "8887318243ed5fd56d7dec5331f7eacf8d81d200596f27713b01ffca6419c7a7",
     "result": "сохранена",
-    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет."
+    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет.",
+    "source_group": "G12",
+    "n_chars": 222,
+    "length_flag": true
   },
   {
     "card_id": "VK039",
@@ -140,7 +176,10 @@
     "rights": "demo_allowed",
     "hash": "d1b04d5907484e614f47ee5c646f0dc085413769bf552c36149b0e0cfc607e85",
     "result": "сохранена",
-    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет. Самая близкая пара между split: VK039 / VK043."
+    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет. Самая близкая пара между split: VK039 / VK043.",
+    "source_group": "G13",
+    "n_chars": 226,
+    "length_flag": true
   },
   {
     "card_id": "VK043",
@@ -151,6 +190,9 @@
     "rights": "demo_allowed",
     "hash": "b09f1bf8ed34e1e2749c1a11d39dd3b3b6f0c6c6b247ebb3c5a936982e579ccc",
     "result": "сохранена",
-    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет. Самая близкая пара между split: VK039 / VK043."
+    "interpretation": "Выброс по длине train-IQR. Полный текст остаётся пригодной инструкцией; удалять только за длину оснований нет. Самая близкая пара между split: VK039 / VK043.",
+    "source_group": "G15",
+    "n_chars": 233,
+    "length_flag": true
   }
 ]
