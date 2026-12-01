@@ -1,0 +1,4 @@
+пара,card_id,source_group,content_sha256,author_group,source_id
+train/validation,0,0,0,1,1
+train/test,0,0,0,1,1
+validation/test,0,0,0,1,1

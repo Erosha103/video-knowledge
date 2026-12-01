@@ -1,0 +1,11 @@
+card_a,card_b,split_a,split_b,same_group,cross_split,ratio
+VK039,VK043,train,validation,False,True,0.4662309368191721
+VK037,VK043,train,validation,False,True,0.4199134199134199
+VK018,VK022,train,test,False,True,0.4010152284263959
+VK019,VK041,validation,train,False,True,0.3948051948051948
+VK015,VK043,train,validation,False,True,0.3915094339622642
+VK044,VK048,validation,test,False,True,0.3910891089108911
+VK038,VK044,train,validation,False,True,0.389873417721519
+VK015,VK020,train,validation,False,True,0.3882978723404255
+VK037,VK048,train,test,False,True,0.38724373576309795
+VK044,VK046,validation,test,False,True,0.38676844783715014

@@ -1,0 +1,7 @@
+card_id,source_id,reason
+CONTROL_DUP_1,S02,duplicate_text
+CONTROL_DUP_2,S02,duplicate_text
+CONTROL_DUP_3,S02,duplicate_text
+CONTROL_RIGHTS_1,S02,unknown_rights
+CONTROL_RIGHTS_2,S02,unknown_rights
+CONTROL_EMPTY,S02,missing_text

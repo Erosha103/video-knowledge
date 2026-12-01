@@ -1,0 +1,79 @@
+{
+  "analysis_date": "2026-12-01",
+  "dataset_version": "1.1",
+  "data_card_revision": "2.0",
+  "raw": 54,
+  "clean": 48,
+  "source_groups": 16,
+  "class_counts": {
+    "Подготовка": 12,
+    "Монтаж": 12,
+    "Моушн-графика": 12,
+    "Экспорт": 12
+  },
+  "exclusions": {
+    "duplicate_text": 3,
+    "unknown_rights": 2,
+    "missing_text": 1
+  },
+  "split_overlaps": [
+    {
+      "пара": "train/validation",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    },
+    {
+      "пара": "train/test",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    },
+    {
+      "пара": "validation/test",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    }
+  ],
+  "length_train_iqr_bounds": [
+    167.75,
+    221.75
+  ],
+  "clean_length_flags": 5,
+  "cross_split_pairs": 720,
+  "max_cross_split_similarity": 0.4662309368191721,
+  "top_pair": [
+    "VK039",
+    "VK043"
+  ],
+  "proxy_id_band_purity": 1.0,
+  "input_fields": [
+    "title",
+    "description"
+  ],
+  "model_trained": false,
+  "independent_human_annotation": false,
+  "environment": {
+    "python": "3.12.14",
+    "numpy": "2.3.5",
+    "pandas": "2.2.3",
+    "matplotlib": "3.10.7"
+  },
+  "input_sha256": {
+    "data/clean.jsonl": "6a3134bb5ad77211aed3b0ac93d82520f3065b2ec9e62aa3c23a0ab22220b7c4",
+    "data/exclusions.csv": "66e724ea5fc587b029630f31164d957720593f809cf929ad9c8dba879e8a6d11",
+    "data/raw.jsonl": "2456a8422cf24bb590669ca47eff217e135cf26beee784b5bd8bd52cf65e2658",
+    "data/split_manifest.csv": "14e89b0bdb08084f1438fa63a2e99059b9dc9b0987e698706d0f254ac48370d6",
+    "data/topics.json": "09946816f5549a51cc39307d949064c2ed9d2e6ff58865636b82f1e6bc35384e",
+    "provenance/data_card_lab4.md": "0bd65ade44a4ca86d713afbe2696c68b76c5f9aec051254fcce4e0286fa7b48b",
+    "provenance/schema_lab4.md": "a69f89b8a30b5a519836f856dc4a1691cea3d8535a23f6b2d9705ce2c5b7bca2",
+    "provenance/sources_lab4.md": "67ecd6767578a52fc8a5db20f176219760d8209d2601929ea28e22190cd20443"
+  }
+}
