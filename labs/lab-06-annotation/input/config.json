@@ -1,9 +1,9 @@
 {
-  "dataset_version": "2.0",
-  "parent_dataset_version": "1.1",
+  "dataset_version": "2.0.1",
+  "parent_dataset_version": "2.0",
   "guideline_version": "1.0",
   "label_version": "1.0",
-  "preprocessing_version": "1.0",
+  "preprocessing_version": "1.0.1",
   "prepared_on": "2026-12-02",
   "model_input_fields": [
     "title",
@@ -38,5 +38,8 @@
   "idf": "log((1 + n_train)/(1 + df_train)) + 1",
   "norm": "l2",
   "agreement_method": "alternative_rule_evidence_boundary_control",
-  "independent_human_annotation": false
+  "independent_human_annotation": false,
+  "source_dataset_version": "1.1",
+  "pilot_per_class": 3,
+  "pilot_groups_per_class": 2
 }

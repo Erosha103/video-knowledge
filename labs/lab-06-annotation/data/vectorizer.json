@@ -1285,5 +1285,5 @@
   "token_pattern": "[^\\W\\d_]{2,}",
   "tf": "raw_count",
   "norm": "l2",
-  "preprocessing_version": "1.0"
+  "preprocessing_version": "1.0.1"
 }

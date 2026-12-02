@@ -92,6 +92,50 @@ def run_checks(root=ROOT):
         project.write_json(tmp/'input_hashes.json',hashes)
         expect_error(lambda:project.prepare(tmp),'Спорные метки пилота')
     record('unresolved_pilot_label_stops_dataset_release')
+    def refresh_hashes(tmp):
+        hashes=json.loads((tmp/'input_hashes.json').read_text(encoding='utf-8'))
+        for path in hashes: hashes[path]=hashlib.sha256((tmp/path).read_bytes()).hexdigest()
+        project.write_json(tmp/'input_hashes.json',hashes)
+    with TemporaryDirectory(prefix='lab6-duplicate-control-') as name:
+        tmp=Path(name)/'bundle';shutil.copytree(root,tmp)
+        rows=project.read_csv(tmp/'annotations/boundary_review.csv')
+        project.write_csv(tmp/'annotations/boundary_review.csv',rows+[dict(rows[0])])
+        refresh_hashes(tmp)
+        expect_error(lambda:project.prepare(tmp),'повторный контроль границ')
+    record('duplicate_boundary_answers_are_rejected')
+    with TemporaryDirectory(prefix='lab6-pilot-plan-') as name:
+        tmp=Path(name)/'bundle';shutil.copytree(root,tmp)
+        changed_config=json.loads((tmp/'input/config.json').read_text(encoding='utf-8'))
+        changed_config['pilot_card_ids']=changed_config['pilot_card_ids'][:-1]
+        project.write_json(tmp/'input/config.json',changed_config);refresh_hashes(tmp)
+        expect_error(lambda:project.prepare(tmp),'Пилот не соответствует')
+    record('pilot_must_match_predeclared_selection')
+    with TemporaryDirectory(prefix='lab6-version-change-') as name:
+        tmp=Path(name)/'bundle';shutil.copytree(root,tmp)
+        changed_config=json.loads((tmp/'input/config.json').read_text(encoding='utf-8'))
+        changed_config.update(dataset_version='2.1',guideline_version='1.1',label_version='1.1',preprocessing_version='1.1')
+        project.write_json(tmp/'input/config.json',changed_config)
+        for filename in ['pilot_initial.csv','boundary_review.csv','human_review_template.csv']:
+            rows=project.read_csv(tmp/'annotations'/filename)
+            for row in rows: row['guideline_version']='1.1'
+            project.write_csv(tmp/'annotations'/filename,rows)
+        guide=tmp/'annotation_guideline.md'
+        guide.write_text(guide.read_text(encoding='utf-8').replace('Инструкция разметчика 1.0','Инструкция разметчика 1.1'),encoding='utf-8')
+        refresh_hashes(tmp)
+        with redirect_stdout(io.StringIO()): project.prepare(tmp)
+        raw_version=project.read_jsonl(tmp/'data/raw.jsonl')
+        clean_version=project.read_jsonl(tmp/'data/clean.jsonl')
+        manifest=json.loads((tmp/'VERSION.json').read_text(encoding='utf-8'))
+        stats=json.loads((tmp/'results/annotation_statistics.json').read_text(encoding='utf-8'))
+        weights=json.loads((tmp/'data/vectorizer.json').read_text(encoding='utf-8'))
+        assert all(r['dataset_version']=='2.1' for r in raw_version+clean_version)
+        assert all(r['guideline_version']==r['label_version']==r['preprocessing_version']=='1.1' for r in clean_version)
+        assert manifest['dataset']==stats['dataset_version']=='2.1'
+        assert manifest['guideline']==manifest['labels']==manifest['preprocessing']==weights['preprocessing_version']=='1.1'
+        assert all(r['guideline_version']==r['label_version']=='1.1' for r in project.read_csv(tmp/'annotations/decision_log.csv'))
+        card=(tmp/'data_card.md').read_text(encoding='utf-8')
+        assert 'Набор: 2.1,' in card and 'Инструкция: 1.1.' in card and 'Подготовка: 1.1.' in card
+    record('version_changes_propagate_to_every_artifact')
     # Полный повтор подготовки должен дать те же файлы, а входные метки не измениться.
     immutable={name:(root/name).read_bytes() for name in json.loads((root/'input_hashes.json').read_text())}
     with TemporaryDirectory(prefix='lab6-repeat-') as name:

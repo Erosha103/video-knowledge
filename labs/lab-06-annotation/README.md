@@ -9,7 +9,7 @@
 | Финальные предварительные метки | [pilot_final.csv](annotations/pilot_final.csv) |
 | Основания и спорный случай | [decision_log.csv](annotations/decision_log.csv) |
 | Статистика и альтернативный контроль | [annotation_results.md](annotation_results.md) |
-| Набор 2.0 и разделение | [clean.jsonl](data/clean.jsonl), [split_manifest.csv](data/split_manifest.csv), [VERSION.json](VERSION.json) |
+| Набор 2.0.1 и разделение | [clean.jsonl](data/clean.jsonl), [split_manifest.csv](data/split_manifest.csv), [VERSION.json](VERSION.json) |
 | Код подготовки и проверок | [prepare.py](prepare.py), [test_preprocessing.py](test_preprocessing.py) |
 | Обновлённая Data Card | [data_card.md](data_card.md) |
 
@@ -26,6 +26,6 @@ python test_preprocessing.py
 
 Notebook дополнительно использует стандартный интерфейс Jupyter/IPython. Необходимые входы встроены в него с контрольными суммами: отдельная загрузка файлов и подключение Диска не нужны. Тексты при запуске не генерируются, внешние API не вызываются. Полный код подготовки показан в ячейке notebook.
 
-Первичные метки и инструкция защищены input_hashes.json. Повторный запуск перезаписывает только результаты подготовки. В data/vectorizer.json записаны веса, рассчитанные только по train; features содержит разреженные векторы, labels_*.csv - отдельные целевые метки и их статусы.
+Первичные метки и инструкция защищены input_hashes.json. Версии набора, инструкции, меток и предобработки записываются из единого config.json. Повторный запуск перезаписывает только результаты подготовки. В data/vectorizer.json записаны веса, рассчитанные только по train; features содержит разреженные векторы, labels_*.csv - отдельные целевые метки и их статусы.
 
 Тексты имеют учебный допуск, открытая лицензия не объявлена. Методические указания МУ_ЛР_06.docx и три примера из папки ЛР 6 использованы как образец структуры. [Исходное задание курса](https://github.com/Irina-64/ml-creative-technologies-course/blob/main/source_prompts/06.md).

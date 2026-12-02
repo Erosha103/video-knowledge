@@ -103,7 +103,7 @@ def tokens(r):
     return re.findall(r'[^\W\d_]{2,}',text,flags=re.UNICODE)
 
 
-def fit_vectorizer(train):
+def fit_vectorizer(train, preprocessing_version='1.0.1'):
     if not train or any(r['split']!='train' for r in train):
         raise ValueError('IDF разрешено обучать только на train')
     df=Counter()
@@ -113,7 +113,7 @@ def fit_vectorizer(train):
             'vocabulary':vocab,'document_frequency':[df[t] for t in vocab],
             'idf':[math.log((1+n)/(1+df[t]))+1 for t in vocab],
             'train_card_ids':sorted(r['card_id'] for r in train),
-            'token_pattern':r'[^\W\d_]{2,}','tf':'raw_count','norm':'l2','preprocessing_version':'1.0'}
+            'token_pattern':r'[^\W\d_]{2,}','tf':'raw_count','norm':'l2','preprocessing_version':preprocessing_version}
 
 
 def transform(rows, vectorizer):
@@ -134,6 +134,13 @@ def prepare(root=ROOT):
     for name,digest in expected.items():
         if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest: raise ValueError('Изменён вход: '+name)
     config=json.loads((root/'input/config.json').read_text(encoding='utf-8'))
+    version=config['dataset_version']; parent_version=config['parent_dataset_version']
+    source_version=config.get('source_dataset_version',parent_version)
+    guideline_version=config['guideline_version']; label_version=config['label_version']
+    preprocessing_version=config['preprocessing_version']; prepared_on=config['prepared_on']
+    for value in [version,parent_version,source_version,guideline_version,label_version,preprocessing_version]:
+        if not isinstance(value,str) or not re.fullmatch(r'\d+\.\d+(?:\.\d+)?',value):
+            raise ValueError('Неверный формат версии')
     raw=read_jsonl(root/'input/raw_v1_1.jsonl');clean,removed=clean_raw(raw)
     baseline=read_csv(root/'input/split_v1_1.csv')
     base={r['card_id']:r for r in baseline}
@@ -148,6 +155,19 @@ def prepare(root=ROOT):
     if set(items)!=set(mapping) or set(items)!={r['item_id'] for r in initial} or len(initial)!=len(items):
         raise ValueError('Разметка не соответствует пилоту')
     byid={r['card_id']:r for r in clean};final=[];journal=[]
+    planned=config['pilot_card_ids']
+    if len(planned)!=len(set(planned)) or set(mapping.values())!=set(planned) or len(mapping)!=len(planned):
+        raise ValueError('Пилот не соответствует заранее выбранным карточкам')
+    selected=[byid[cid] for cid in planned if cid in byid]
+    if len(selected)!=len(planned) or any(r['split']!='train' for r in selected):
+        raise ValueError('Пилот вышел за train')
+    for category in CLASSES:
+        subset=[r for r in selected if r['category_gold']==category]
+        if len(subset)!=config['pilot_per_class'] or len({r['source_group'] for r in subset})!=config['pilot_groups_per_class']:
+            raise ValueError('Нарушен план охвата пилота')
+    examples=set(re.findall(r'VK\d{3}',(root/'annotation_guideline.md').read_text(encoding='utf-8')))
+    if examples & set(planned) or not examples <= {r['card_id'] for r in clean if r['split']=='train'}:
+        raise ValueError('Примеры инструкции пересекаются с пилотом или вышли за train')
     for a in initial:
         item=items[a['item_id']];cid=mapping[a['item_id']]
         if byid[cid]['split']!='train': raise ValueError('Пилот вышел за train')
@@ -157,14 +177,14 @@ def prepare(root=ROOT):
                       'final_status':'provisional_ai_controlled','human_verified':False})
         journal.append({'item_id':a['item_id'],'card_id':cid,'initial_label':a['label'],'final_label':a['label'],
                         'decision':'сохранить предварительную метку','reason':a['rationale'],
-                        'guideline_version':'1.0','label_version':'1.0','reviewer':'ai_assistant_01','reviewer_type':'AI_assistant','date':'2026-12-02'})
+                        'guideline_version':guideline_version,'label_version':label_version,'reviewer':'ai_assistant_01','reviewer_type':'AI_assistant','date':prepared_on})
     if any(a['label']=='спорный' for a in initial):
         raise ValueError('Спорные метки пилота требуют решения до выпуска набора')
     controlled={r['card_id']:r for r in final if r['final_label']!='спорный'}
     # Контрольные ситуации отделены от raw/clean и не меняют test.
     boundaries={r['item_id']:r for r in json.loads((root/'input/boundary_cases.json').read_text(encoding='utf-8'))}
     boundary_reviews=read_csv(root/'annotations/boundary_review.csv');boundary_result=[]
-    if set(boundaries)!={r['item_id'] for r in boundary_reviews}: raise ValueError('Неполный контроль границ')
+    if len(boundary_reviews)!=len(boundaries) or set(boundaries)!={r['item_id'] for r in boundary_reviews}: raise ValueError('Неполный или повторный контроль границ')
     for a in boundary_reviews:
         case=boundaries[a['item_id']];validate_annotation(a,case,config)
         match=a['label']==case['reference_label'] and a['rule_id']==case['reference_rule']
@@ -173,15 +193,15 @@ def prepare(root=ROOT):
         if a['label']=='спорный':
             journal.append({'item_id':a['item_id'],'card_id':'','initial_label':a['label'],'final_label':'спорный',
                             'decision':'вернуть для разделения; не добавлять в основной набор','reason':a['rationale'],
-                            'guideline_version':'1.0','label_version':'1.0','reviewer':'ai_assistant_01','reviewer_type':'AI_assistant','date':'2026-12-02'})
+                            'guideline_version':guideline_version,'label_version':label_version,'reviewer':'ai_assistant_01','reviewer_type':'AI_assistant','date':prepared_on})
     write_csv(root/'annotations/pilot_final.csv',final)
     write_csv(root/'annotations/decision_log.csv',journal)
     write_csv(root/'results/boundary_control.csv',boundary_result)
     compatibility=sum(byid[r['card_id']]['category_gold']==r['final_label'] for r in final)
     for r in clean:
         cid=r['card_id'];review=controlled.get(cid)
-        r['dataset_version']=config['dataset_version'];r['parent_dataset_version']='1.1'
-        r['guideline_version']='1.0';r['label_version']='1.0';r['preprocessing_version']='1.0'
+        r['dataset_version']=version;r['parent_dataset_version']=parent_version;r['source_dataset_version']=source_version
+        r['guideline_version']=guideline_version;r['label_version']=label_version;r['preprocessing_version']=preprocessing_version
         r['reviewed_in_pilot']=bool(review);r['human_verified']=False
         r['review_status']='ai_pilot_checked' if review else 'not_reviewed'
         r['label_origin']='draft_constructed'
@@ -189,11 +209,11 @@ def prepare(root=ROOT):
             r['category_gold']=review['final_label'];r['annotation_status']='ai_reviewed_provisional'
     check_splits(clean)
     write_jsonl(root/'data/clean.jsonl',clean)
-    raw_version=[dict(r,dataset_version='2.0',parent_dataset_version='1.1') for r in raw]
+    raw_version=[dict(r,dataset_version=version,parent_dataset_version=parent_version,source_dataset_version=source_version) for r in raw]
     write_jsonl(root/'data/raw.jsonl',raw_version)
     write_csv(root/'data/exclusions.csv',removed)
     write_csv(root/'data/split_manifest.csv',[{k:r[k] for k in ['card_id','source_group','category_gold','split','content_sha256','review_status']} for r in clean])
-    train=[r for r in clean if r['split']=='train'];vectorizer=fit_vectorizer(train)
+    train=[r for r in clean if r['split']=='train'];vectorizer=fit_vectorizer(train,preprocessing_version)
     write_json(root/'data/vectorizer.json',vectorizer)
     feature_stats=[]
     for split in ['train','validation','test']:
@@ -202,7 +222,7 @@ def prepare(root=ROOT):
         write_csv(root/f'data/labels_{split}.csv',[{k:r[k] for k in ['card_id','category_gold','source_group','review_status','human_verified']} for r in subset])
         feature_stats.append({'split':split,'cards':len(subset),'groups':len({r['source_group'] for r in subset}),
                               'pilot_checked':sum(r['reviewed_in_pilot'] for r in subset),'empty_feature_vectors':sum(not r['indices'] for r in vectors)})
-    stats={'prepared_on':'2026-12-02','dataset_version':'2.0','guideline_version':'1.0','label_version':'1.0',
+    stats={'prepared_on':prepared_on,'dataset_version':version,'guideline_version':guideline_version,'label_version':label_version,'preprocessing_version':preprocessing_version,
            'raw_records':len(raw),'clean_records':len(clean),'excluded_records':len(removed),
            'pilot_records':len(initial),'pilot_classes':dict(Counter(r['final_label'] for r in final)),
            'pilot_confidence':dict(Counter(r['confidence'] for r in final)),
@@ -217,8 +237,8 @@ def prepare(root=ROOT):
     write_json(root/'results/annotation_statistics.json',stats)
     write_csv(root/'results/split_statistics.csv',feature_stats)
     write_csv(root/'results/split_overlaps.csv',overlaps)
-    write_json(root/'VERSION.json',{'dataset':'2.0','parent_dataset':'1.1','guideline':'1.0','labels':'1.0','preprocessing':'1.0',
-                                   'created_on':'2026-12-02','clean_sha256':hashlib.sha256((root/'data/clean.jsonl').read_bytes()).hexdigest(),
+    write_json(root/'VERSION.json',{'dataset':version,'parent_dataset':parent_version,'source_dataset':source_version,'guideline':guideline_version,'labels':label_version,'preprocessing':preprocessing_version,
+                                   'created_on':prepared_on,'clean_sha256':hashlib.sha256((root/'data/clean.jsonl').read_bytes()).hexdigest(),
                                    'prepare_code_sha256':hashlib.sha256((root/'prepare.py').read_bytes()).hexdigest(),
                                    'input_manifest_sha256':hashlib.sha256((root/'input_hashes.json').read_bytes()).hexdigest()})
     results=f'''# Результаты пилотной разметки
@@ -241,13 +261,13 @@ def prepare(root=ROOT):
     (root/'annotation_results.md').write_text(results,encoding='utf-8')
     card=f'''# Паспорт данных
 
-Набор: 2.0, исходный набор: 1.1. Инструкция: 1.0. Метки: 1.0. Подготовка: 1.0. Дата: 02.12.2026.
+Набор: {version}, предыдущий: {parent_version}, исходный: {source_version}. Инструкция: {guideline_version}. Метки: {label_version}. Подготовка: {preprocessing_version}. Дата: {prepared_on}.
 
 ## Назначение и происхождение
 Подготовил данные для классификации карточек видеопроизводства по названию и описанию. Сохранил четыре категории: Подготовка, Монтаж, Моушн-графика, Экспорт. Тексты были созданы с помощью ИИ 26 ноября, источник S01; контрольные дефекты S02 были добавлены искусственно. Исходный снимок из ЛР 5 сохранил в input/raw_v1_1.jsonl, прежний паспорт - в input/data_card_lab5.md. Реальных клиентских архивов и персональных сведений в наборе нет.
 
 ## Состав и разметка
-Raw: {len(raw)}, clean: {len(clean)}. Исключил три дубля, две записи unknown и одну без описания, по прежним правилам. Осталось 16 тем по три формулировки, по 12 карточек каждого класса. Тексты и тематическое разделение не изменил; новую версию выпустил из-за добавления статусов разметки, инструкции и зафиксированной подготовки признаков.
+Raw: {len(raw)}, clean: {len(clean)}. Исключил три дубля, две записи unknown и одну без описания, по прежним правилам. Осталось 16 тем по три формулировки, по 12 карточек каждого класса. Тексты, категории и тематическое разделение не изменил. В этой версии сохранил статусы разметки и исправил согласованность версий в файлах подготовки.
 
 Пилот: {len(final)} train-карточек, разметчик - ИИ-ассистент. Первичные и итоговые ответы сохранил раздельно, изменённых категорий: {stats['pilot_corrected_labels']}. Для них указал ai_reviewed_provisional, для остальных 36 сохранил draft_constructed. Название поля category_gold унаследовал, но проверенным экспертным эталоном эти метки не являются. Независимых человеческих разметчиков не было. Альтернативный контроль: правило, цитата, основание и шесть отдельных пограничных случаев; каппа не вычислялась. В B06 сохранил спорный статус и решение разделить поручения. Эти шесть случаев не входят в 54 raw и 48 clean.
 
@@ -259,10 +279,10 @@ Train: 24 карточки / 8 тем, validation: 12 / 4, test: 12 / 4. Общ�
 ## Допуск и ограничения
 Сохранил demo_allowed, no_open_license и educational_bundle_only: тексты разрешены для учебного комплекта, открытая лицензия не объявлена. Unknown исключены. Все данные синтетические, русскоязычные, одного периода и способа создания; баланс искусственный, тест мал, разметка предварительная. Проверка правил тем же ИИ не заменила независимого человека. Нельзя заявлять качество на рабочих архивах или измеренную экономию времени.
 
-Следующий шаг - пилот с новым человеком по трём пограничным ситуациям и пересмотр затронутых меток при изменении инструкции. Затем потребуется сбор реальных разрешённых источников и новый независимый тест. Для ЛР 7 передал data/clean.jsonl, data/split_manifest.csv, data/vectorizer.json и features/ вместе со статусами меток. Ответственный за учебный набор - автор работы.
+Следующий шаг - пилот с новым человеком по трём пограничным ситуациям и пересмотр затронутых меток при изменении инструкции. Затем потребуется сбор реальных разрешённых источников и новый независимый тест. Для ЛР 7 подготовил data/clean.jsonl, data/split_manifest.csv, data/vectorizer.json и features/ вместе со статусами меток. Ответственный за учебный набор - автор работы.
 '''
     (root/'data_card.md').write_text(card,encoding='utf-8')
-    print(json.dumps({'dataset_version':'2.0','clean':len(clean),'pilot':len(final),'boundary_cases':len(boundary_result),
+    print(json.dumps({'dataset_version':version,'clean':len(clean),'pilot':len(final),'boundary_cases':len(boundary_result),
                       'train_documents_for_idf':len(train),'vocabulary_size':len(vectorizer['vocabulary']),
                       'independent_human_annotators':0},ensure_ascii=False,indent=2))
     return stats

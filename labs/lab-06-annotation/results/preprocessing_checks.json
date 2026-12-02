@@ -40,6 +40,18 @@
     "result": "passed"
   },
   {
+    "check": "duplicate_boundary_answers_are_rejected",
+    "result": "passed"
+  },
+  {
+    "check": "pilot_must_match_predeclared_selection",
+    "result": "passed"
+  },
+  {
+    "check": "version_changes_propagate_to_every_artifact",
+    "result": "passed"
+  },
+  {
     "check": "full_rebuild_is_identical_and_initial_labels_unchanged",
     "result": "passed"
   }
