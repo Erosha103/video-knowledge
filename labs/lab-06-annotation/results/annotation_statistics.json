@@ -1,0 +1,87 @@
+{
+  "prepared_on": "2026-12-02",
+  "dataset_version": "2.0",
+  "guideline_version": "1.0",
+  "label_version": "1.0",
+  "raw_records": 54,
+  "clean_records": 48,
+  "excluded_records": 6,
+  "pilot_records": 12,
+  "pilot_classes": {
+    "Монтаж": 3,
+    "Экспорт": 3,
+    "Моушн-графика": 3,
+    "Подготовка": 3
+  },
+  "pilot_confidence": {
+    "высокая": 10,
+    "средняя": 2
+  },
+  "pilot_corrected_labels": 0,
+  "matches_inherited_draft_labels": 12,
+  "boundary_cases": 6,
+  "boundary_reference_matches": 6,
+  "ambiguous_boundary_cases": 1,
+  "independent_human_annotators": 0,
+  "annotator_type": "AI_assistant",
+  "inter_annotator_agreement": null,
+  "cohen_kappa": null,
+  "control_method": "alternative_rule_evidence_boundary_control",
+  "input_fields": [
+    "title",
+    "description"
+  ],
+  "vectorizer_train_documents": 24,
+  "vocabulary_size": 415,
+  "model_trained": false,
+  "independent_evaluation_ready": false,
+  "split_statistics": [
+    {
+      "split": "train",
+      "cards": 24,
+      "groups": 8,
+      "pilot_checked": 12,
+      "empty_feature_vectors": 0
+    },
+    {
+      "split": "validation",
+      "cards": 12,
+      "groups": 4,
+      "pilot_checked": 0,
+      "empty_feature_vectors": 0
+    },
+    {
+      "split": "test",
+      "cards": 12,
+      "groups": 4,
+      "pilot_checked": 0,
+      "empty_feature_vectors": 0
+    }
+  ],
+  "overlaps": [
+    {
+      "splits": "train/validation",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    },
+    {
+      "splits": "train/test",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    },
+    {
+      "splits": "validation/test",
+      "card_id": 0,
+      "source_group": 0,
+      "content_sha256": 0,
+      "author_group": 1,
+      "source_id": 1
+    }
+  ]
+}

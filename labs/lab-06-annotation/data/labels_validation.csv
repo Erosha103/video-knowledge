@@ -1,0 +1,13 @@
+card_id,category_gold,source_group,review_status,human_verified
+VK007,Подготовка,G03,not_reviewed,False
+VK008,Подготовка,G03,not_reviewed,False
+VK009,Подготовка,G03,not_reviewed,False
+VK019,Монтаж,G07,not_reviewed,False
+VK020,Монтаж,G07,not_reviewed,False
+VK021,Монтаж,G07,not_reviewed,False
+VK031,Моушн-графика,G11,not_reviewed,False
+VK032,Моушн-графика,G11,not_reviewed,False
+VK033,Моушн-графика,G11,not_reviewed,False
+VK043,Экспорт,G15,not_reviewed,False
+VK044,Экспорт,G15,not_reviewed,False
+VK045,Экспорт,G15,not_reviewed,False

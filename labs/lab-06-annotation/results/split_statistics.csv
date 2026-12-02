@@ -1,0 +1,4 @@
+split,cards,groups,pilot_checked,empty_feature_vectors
+train,24,8,12,0
+validation,12,4,0,0
+test,12,4,0,0

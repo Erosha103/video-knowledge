@@ -1,0 +1,42 @@
+{
+  "dataset_version": "2.0",
+  "parent_dataset_version": "1.1",
+  "guideline_version": "1.0",
+  "label_version": "1.0",
+  "preprocessing_version": "1.0",
+  "prepared_on": "2026-12-02",
+  "model_input_fields": [
+    "title",
+    "description"
+  ],
+  "target_field": "category_gold",
+  "pilot_selection": "12 train-карточек: по 3 каждого чернового класса, обе train-темы каждого класса; выбор до пересмотра меток",
+  "pilot_card_ids": [
+    "VK001",
+    "VK002",
+    "VK004",
+    "VK013",
+    "VK014",
+    "VK016",
+    "VK025",
+    "VK026",
+    "VK028",
+    "VK037",
+    "VK038",
+    "VK040"
+  ],
+  "rule_to_label": {
+    "R0": "спорный",
+    "R1": "Подготовка",
+    "R2": "Монтаж",
+    "R3": "Моушн-графика",
+    "R4": "Экспорт"
+  },
+  "token_pattern": "[^\\W\\d_]{2,}",
+  "normalization": "NFC + casefold; словесные токены длиной >=2; без стемминга и стоп-слов",
+  "tf": "raw_count",
+  "idf": "log((1 + n_train)/(1 + df_train)) + 1",
+  "norm": "l2",
+  "agreement_method": "alternative_rule_evidence_boundary_control",
+  "independent_human_annotation": false
+}

@@ -1,0 +1,46 @@
+[
+  {
+    "check": "test_does_not_change_vocabulary_or_idf",
+    "result": "passed"
+  },
+  {
+    "check": "validation_does_not_change_vocabulary_or_idf",
+    "result": "passed"
+  },
+  {
+    "check": "fit_rejects_non_train_records",
+    "result": "passed"
+  },
+  {
+    "check": "metadata_does_not_change_text_features",
+    "result": "passed"
+  },
+  {
+    "check": "group_overlap_is_rejected",
+    "result": "passed"
+  },
+  {
+    "check": "unknown_rights_in_clean_is_rejected",
+    "result": "passed"
+  },
+  {
+    "check": "tfidf_matches_known_two_document_example",
+    "result": "passed"
+  },
+  {
+    "check": "missing_confidence_and_fabricated_evidence_are_rejected",
+    "result": "passed"
+  },
+  {
+    "check": "failed_boundary_control_stops_dataset_release",
+    "result": "passed"
+  },
+  {
+    "check": "unresolved_pilot_label_stops_dataset_release",
+    "result": "passed"
+  },
+  {
+    "check": "full_rebuild_is_identical_and_initial_labels_unchanged",
+    "result": "passed"
+  }
+]

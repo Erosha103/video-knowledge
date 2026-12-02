@@ -43,3 +43,5 @@ python3 knowledge.py show easing
 - [Лабораторная работа 3 — Wine Quality по CRISP-DM](labs/lab-03-wine-quality/wine_quality_crisp_dm.ipynb): выполненный ноутбук с данными, обучением, оценкой и выводами. [Описание и запуск](labs/lab-03-wine-quality/README.md).
 
 - [Лабораторная работа 5 - EDA и качество данных](labs/lab-05-eda/lab05_eda.ipynb): семь вопросов, шесть графиков, таблица проверок, просмотр примеров и обновлённая Data Card для карточек видеопроизводства. [Описание и запуск](labs/lab-05-eda/README.md).
+
+- [Лабораторная работа 6 - Разметка и подготовка данных](labs/lab-06-annotation/README.md): инструкция, пилотная разметка, альтернативный контроль, набор 2.0 и подготовка признаков только по train. [Notebook](labs/lab-06-annotation/lab06_annotation.ipynb).
