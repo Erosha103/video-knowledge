@@ -1,0 +1,86 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="3240" height="1692" viewBox="0 0 3240 1692"><rect width="100%" height="100%" fill="white"/>
+<text x="32.4" y="92.30000000000004" text-anchor="start" font-family="Arial,sans-serif" font-weight="bold" font-size="62.5" fill="#182B3A">Локальная классификация карточек видеопроизводства</text>
+<rect x="14.579999999999991" y="219.11399999999992" width="586.4399999999999" height="272.41200000000003" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="307.8" y="338.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">Карточка</text>
+<text x="307.8" y="403.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">JSON</text>
+<rect x="662.5799999999998" y="219.11399999999992" width="586.4400000000002" height="272.41200000000003" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="955.8" y="338.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">Поля</text>
+<text x="955.8" y="403.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">и допуск</text>
+<rect x="1310.58" y="219.11399999999992" width="586.44" height="272.41200000000003" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="1603.8" y="338.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">NFC, casefold</text>
+<text x="1603.8" y="403.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">TF-IDF</text>
+<rect x="1958.5799999999997" y="219.11399999999992" width="586.4400000000003" height="272.41200000000003" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="2251.7999999999997" y="338.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">Словесный</text>
+<text x="2251.7999999999997" y="403.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">NB</text>
+<rect x="2606.58" y="219.11399999999992" width="586.44" height="272.41200000000003" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="2899.8" y="338.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">Контроль</text>
+<text x="2899.8" y="403.81999999999994" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="50.0" fill="#182B3A">ответа и режима</text>
+<polyline points="599.4,355.31999999999994 664.1999999999999,355.31999999999994" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="664.1999999999999,355.31999999999994 647.0915050552991,363.5843451481133 647.0915050552991,347.0556548518866" fill="#244A68"/>
+<text x="631.8000000000001" y="310.1000000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">1</text>
+<polyline points="1247.4,355.31999999999994 1312.2,355.31999999999994" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="1312.2,355.31999999999994 1295.0915050552992,363.5843451481133 1295.0915050552992,347.0556548518866" fill="#244A68"/>
+<text x="1279.8" y="310.1000000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">2</text>
+<polyline points="1895.3999999999999,355.31999999999994 1960.2,355.31999999999994" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="1960.2,355.31999999999994 1943.0915050552992,363.5843451481133 1943.0915050552992,347.0556548518866" fill="#244A68"/>
+<text x="1927.8" y="310.1000000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">3</text>
+<polyline points="2543.3999999999996,355.31999999999994 2608.2000000000003,355.31999999999994" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="2608.2000000000003,355.31999999999994 2591.0915050552994,363.5843451481133 2591.0915050552994,347.0556548518866" fill="#244A68"/>
+<text x="2575.7999999999997" y="310.1000000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">4</text>
+<rect x="249.47999999999996" y="739.4040000000001" width="926.6399999999999" height="280.87199999999984" rx="18" fill="#FCEEEE" stroke="#A13838" stroke-width="4"/>
+<text x="712.8" y="833.0900000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">Ошибка ввода / допуск</text>
+<text x="712.8" y="894.84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">invalid_input</text>
+<text x="712.8" y="956.5900000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">rights_review_required</text>
+<rect x="1253.88" y="739.4040000000001" width="959.04" height="280.87199999999984" rx="18" fill="#F0F2F4" stroke="#52616B" stroke-width="4"/>
+<text x="1733.4" y="833.0900000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">Локальный пакет</text>
+<text x="1733.4" y="894.84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">словарь, IDF, веса, хеши</text>
+<text x="1733.4" y="956.5900000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">release_status</text>
+<rect x="2290.68" y="739.4040000000001" width="861.8400000000001" height="280.87199999999984" rx="18" fill="#FFF3DF" stroke="#9C5E10" stroke-width="4"/>
+<text x="2721.6" y="835.3400000000001" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="45.0" fill="#182B3A">Резерв: ручной выбор</text>
+<text x="2721.6" y="893.84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="45.0" fill="#182B3A">model_error / no_known_tokens</text>
+<text x="2721.6" y="952.3399999999999" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="45.0" fill="#182B3A">not_ready</text>
+<polyline points="955.8,490.68000000000006 955.8,659.88 712.8,659.88 712.8,736.0200000000001" fill="none" stroke="#A13838" stroke-width="4"/>
+<polygon points="712.8,736.0200000000001 704.5356548518865,718.9115050552992 721.0643451481134,718.9115050552992" fill="#A13838"/>
+<text x="810.0" y="673.88" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#A13838">E</text>
+<polyline points="1603.8,736.0200000000001 1603.8,490.68000000000006" fill="none" stroke="#52616B" stroke-width="4"/>
+<polygon points="1603.8,490.68000000000006 1612.0643451481133,507.7884949447009 1595.5356548518866,507.7884949447009" fill="#52616B"/>
+<text x="1539.0" y="623.12" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#52616B">8</text>
+<polyline points="1944.0,736.0200000000001 1944.0,592.1999999999999 2251.7999999999997,592.1999999999999 2251.7999999999997,490.68000000000006" fill="none" stroke="#52616B" stroke-width="4"/>
+<polygon points="2251.7999999999997,490.68000000000006 2260.0643451481133,507.7884949447009 2243.535654851886,507.7884949447009" fill="#52616B"/>
+<text x="2122.2000000000003" y="606.1999999999999" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#52616B">8</text>
+<polyline points="2899.8,490.68000000000006 2899.8,736.0200000000001" fill="none" stroke="#9C5E10" stroke-width="4"/>
+<polygon points="2899.8,736.0200000000001 2891.5356548518866,718.9115050552992 2908.0643451481137,718.9115050552992" fill="#9C5E10"/>
+<text x="2948.4" y="623.12" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#9C5E10">F</text>
+<polyline points="2209.6800000000003,879.84 2290.68,879.84" fill="none" stroke="#9C5E10" stroke-width="4" stroke-dasharray="10 7"/>
+<polygon points="2290.68,879.84 2273.571505055299,888.1043451481135 2273.571505055299,871.5756548518866" fill="#9C5E10"/>
+<text x="2251.7999999999997" y="826.16" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#9C5E10">F</text>
+<rect x="2290.68" y="1234.314" width="861.8400000000001" height="272.4119999999998" rx="18" fill="#EAF4EE" stroke="#377456" stroke-width="4"/>
+<text x="2721.6" y="1323.77" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">Решение человека</text>
+<text x="2721.6" y="1385.52" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">выбрать / изменить</text>
+<text x="2721.6" y="1447.27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">отменить</text>
+<rect x="1270.0800000000002" y="1234.314" width="926.6400000000001" height="272.4119999999998" rx="18" fill="#EAF2F8" stroke="#244A68" stroke-width="4"/>
+<text x="1733.4" y="1323.77" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">Слой знаний</text>
+<text x="1733.4" y="1385.52" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">подтверждённая категория</text>
+<text x="1733.4" y="1447.27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">и источник</text>
+<rect x="249.47999999999996" y="1234.314" width="926.6399999999999" height="272.4119999999998" rx="18" fill="#F0F2F4" stroke="#52616B" stroke-width="4"/>
+<text x="712.8" y="1323.77" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">Журнал событий</text>
+<text x="712.8" y="1385.52" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">event_id, действие, actor</text>
+<text x="712.8" y="1447.27" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="47.5" fill="#182B3A">версии, UTC, status</text>
+<polyline points="3175.2,355.31999999999994 3207.6,355.31999999999994 3207.6,1370.52 3152.52,1370.52" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="3152.52,1370.52 3169.628494944701,1362.2556548518867 3169.628494944701,1378.7843451481133" fill="#244A68"/>
+<text x="3191.4" y="1130.7199999999998" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">5</text>
+<polyline points="2721.6,1023.66 2721.6,1235.16" fill="none" stroke="#9C5E10" stroke-width="4"/>
+<polygon points="2721.6,1235.16 2713.3356548518864,1218.0515050552992 2729.8643451481134,1218.0515050552992" fill="#9C5E10"/>
+<text x="2786.4" y="1147.6399999999999" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#9C5E10">F</text>
+<polyline points="2293.92,1370.52 2196.7200000000003,1370.52" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="2196.7200000000003,1370.52 2213.828494944701,1362.2556548518867 2213.828494944701,1378.7843451481133" fill="#244A68"/>
+<text x="2251.7999999999997" y="1316.84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">6</text>
+<polyline points="1270.0800000000002,1370.52 1176.12,1370.52" fill="none" stroke="#244A68" stroke-width="4"/>
+<polygon points="1176.12,1370.52 1193.2284949447007,1362.2556548518867 1193.2284949447007,1378.7843451481133" fill="#244A68"/>
+<text x="1224.72" y="1316.84" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#244A68">7</text>
+<polyline points="712.8,1020.276 712.8,1235.16" fill="none" stroke="#A13838" stroke-width="4"/>
+<polygon points="712.8,1235.16 704.5356548518865,1218.0515050552992 721.0643451481134,1218.0515050552992" fill="#A13838"/>
+<text x="777.6" y="1147.6399999999999" text-anchor="middle" font-family="Arial,sans-serif" font-weight="normal" font-size="42.5" fill="#A13838">E</text>
+<text x="32.4" y="1597.1000000000001" text-anchor="start" font-family="Arial,sans-serif" font-weight="normal" font-size="40.0" fill="#344B5E">1-8: поля переходов раскрыты в таблице. E: отказ без записи карточки. F: ручной путь с теми же проверками допуска.</text>
+<text x="32.4" y="1656.32" text-anchor="start" font-family="Arial,sans-serif" font-weight="normal" font-size="40.0" fill="#344B5E">Схема проектируемая. Текущий not_ready блокирует обычную ML-подсказку; учебный разбор отделён признаком research_only.</text>
+</svg>
