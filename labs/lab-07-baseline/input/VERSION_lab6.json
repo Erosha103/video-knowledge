@@ -1,0 +1,12 @@
+{
+  "dataset": "2.0.1",
+  "parent_dataset": "2.0",
+  "source_dataset": "1.1",
+  "guideline": "1.0",
+  "labels": "1.0",
+  "preprocessing": "1.0.1",
+  "created_on": "2026-12-02",
+  "clean_sha256": "d693cba0303a39c5c283767189d210d6bd7f494f2489bb8535fe138e4b35ff95",
+  "prepare_code_sha256": "edaff3266fd8cb565cd07f8cea73ffb931bbf11d426ab93bddf971661c4995e5",
+  "input_manifest_sha256": "2e1567f1937dce96fc3486140987e12be573e70b0f93a4e362a5fd010e3dc49d"
+}

@@ -1,0 +1,25 @@
+[
+  {
+    "category": null,
+    "input_description": "",
+    "input_title": "",
+    "note": "Не задан текст карточки.",
+    "status": "empty_text"
+  },
+  {
+    "category": "Монтаж",
+    "input_description": "",
+    "input_title": "квазикристаллический зяблик",
+    "known_features": 0,
+    "note": "Известных слов нет. Ответ получен только из частот классов; категорию нужно проверить вручную.",
+    "status": "no_known_tokens"
+  },
+  {
+    "category": "Экспорт",
+    "input_description": "Проверь разрешение и размер файла.",
+    "input_title": "кодек итогового файла",
+    "known_features": 4,
+    "note": "Оценка на основе текста.",
+    "status": "ok"
+  }
+]

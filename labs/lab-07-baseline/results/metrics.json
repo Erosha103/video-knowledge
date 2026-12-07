@@ -1,0 +1,187 @@
+{
+  "classes": [
+    "Подготовка",
+    "Монтаж",
+    "Моушн-графика",
+    "Экспорт"
+  ],
+  "conditions": {
+    "baseline_code_sha256": "c1162fdfb1ab49e1e68898d82ed22794cc4ee2d178396e281cbb0e97513fefd4",
+    "dataset_version": "2.0.1",
+    "evaluation_split": "validation",
+    "fit_split": "train",
+    "input_hashes_sha256": "ee86df7c3f139dd7880c67c778256a3a303e62abc5119180478c9dca2ae30343",
+    "model_sha256": "a8c5c9d7efc4e1e39861aea8a1a02d12058dd34f436059acac89696287a8a1ac",
+    "randomness_used": false,
+    "seed": null,
+    "settings_sha256": "4663e2ebb120bf0698469f2808533d2c887fb1e972d9c8ee23ddab06b333b6e0",
+    "test_evaluated": false,
+    "train_ids": [
+      "VK001",
+      "VK002",
+      "VK003",
+      "VK004",
+      "VK005",
+      "VK006",
+      "VK013",
+      "VK014",
+      "VK015",
+      "VK016",
+      "VK017",
+      "VK018",
+      "VK025",
+      "VK026",
+      "VK027",
+      "VK028",
+      "VK029",
+      "VK030",
+      "VK037",
+      "VK038",
+      "VK039",
+      "VK040",
+      "VK041",
+      "VK042"
+    ],
+    "validation_ids": [
+      "VK007",
+      "VK008",
+      "VK009",
+      "VK019",
+      "VK020",
+      "VK021",
+      "VK031",
+      "VK032",
+      "VK033",
+      "VK043",
+      "VK044",
+      "VK045"
+    ],
+    "vocabulary_size": 415
+  },
+  "models": {
+    "most_frequent": {
+      "accuracy": 0.25,
+      "confusion_matrix": [
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ]
+      ],
+      "correct": 3,
+      "macro_f1": 0.1,
+      "n": 12,
+      "per_class": [
+        {
+          "category": "Подготовка",
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3
+        },
+        {
+          "category": "Монтаж",
+          "f1": 0.4,
+          "precision": 0.25,
+          "recall": 1.0,
+          "support": 3
+        },
+        {
+          "category": "Моушн-графика",
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3
+        },
+        {
+          "category": "Экспорт",
+          "f1": 0.0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3
+        }
+      ]
+    },
+    "tfidf_nb": {
+      "accuracy": 0.8333333333333334,
+      "confusion_matrix": [
+        [
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "correct": 10,
+      "macro_f1": 0.830952380952381,
+      "n": 12,
+      "per_class": [
+        {
+          "category": "Подготовка",
+          "f1": 0.8,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "support": 3
+        },
+        {
+          "category": "Монтаж",
+          "f1": 0.6666666666666666,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "support": 3
+        },
+        {
+          "category": "Моушн-графика",
+          "f1": 1.0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3
+        },
+        {
+          "category": "Экспорт",
+          "f1": 0.8571428571428571,
+          "precision": 0.75,
+          "recall": 1.0,
+          "support": 3
+        }
+      ]
+    }
+  }
+}

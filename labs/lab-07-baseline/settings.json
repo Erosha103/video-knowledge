@@ -1,0 +1,45 @@
+{
+  "dataset_version": "2.0.1",
+  "preprocessing_version": "1.0.1",
+  "classes": [
+    "Подготовка",
+    "Монтаж",
+    "Моушн-графика",
+    "Экспорт"
+  ],
+  "split_sizes": {
+    "train": 24,
+    "validation": 12,
+    "test": 12
+  },
+  "input_fields": [
+    "title",
+    "description"
+  ],
+  "target_field": "category_gold",
+  "evaluation_split": "validation",
+  "models": [
+    "most_frequent",
+    "tfidf_nb"
+  ],
+  "alpha": 1.0,
+  "fit_prior": true,
+  "token_pattern": "[^\\W\\d_]{2,}",
+  "normalization": "NFC + casefold",
+  "tf": "raw_count",
+  "idf": "log((1 + n_train)/(1 + df_train)) + 1",
+  "norm": "l2",
+  "ngram_range": [
+    1,
+    1
+  ],
+  "stop_words": null,
+  "stemming": false,
+  "seed": null,
+  "randomness_used": false,
+  "tie_break": "first class in Unicode lexical order",
+  "empty_text": "no prediction",
+  "unknown_words": "zero vector: class prior, then fixed class order; manual check warning",
+  "selection": "Both models and alpha fixed before the Lab7 validation run; no parameter search",
+  "source_commit": "11fa6ecbc578a85c8aa977fe87d21c9d0b950332"
+}

@@ -45,3 +45,5 @@ python3 knowledge.py show easing
 - [Лабораторная работа 5 - EDA и качество данных](labs/lab-05-eda/lab05_eda.ipynb): семь вопросов, шесть графиков, таблица проверок, просмотр примеров и обновлённая Data Card для карточек видеопроизводства. [Описание и запуск](labs/lab-05-eda/README.md).
 
 - [Лабораторная работа 6 - Разметка и подготовка данных](labs/lab-06-annotation/README.md): инструкция, пилотная разметка, альтернативный контроль, набор 2.0.1 и подготовка признаков только по train. [Notebook](labs/lab-06-annotation/lab06_annotation.ipynb).
+
+- [Лабораторная работа 7 - Baseline для карточек видеопроизводства](labs/lab-07-baseline/README.md): частотный контроль, TF-IDF + MultinomialNB, фиксированные настройки, validation-метрики и разбор всех случаев. [Notebook](labs/lab-07-baseline/lab07_baseline.ipynb).
