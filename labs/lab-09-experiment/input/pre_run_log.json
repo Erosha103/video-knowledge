@@ -1,0 +1,11 @@
+{
+  "experiment_id": "E01",
+  "recorded_before_candidate_training": true,
+  "recorded_at_utc": "2026-12-07T18:28:04+00:00",
+  "project_author": "Артём Ерошенков",
+  "execution_actor": "Codex AI assistant",
+  "source_hypothesis_commit": "da9baa66322e18f18a13966c293df8d18555b7da",
+  "hypothesis": "word TF-IDF -> char_wb 3-5; absolute macro-F1 gain >=0.05; all inherited guards retained",
+  "hypothesis_text_sha256": "cbd16efa7c4eb7a9835af0cba48bebfaafb5b035c28dd36a7cc1b986197ab55e",
+  "candidate_results_seen": false
+}

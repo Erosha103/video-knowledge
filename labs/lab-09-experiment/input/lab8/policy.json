@@ -1,0 +1,54 @@
+{
+  "classes": [
+    "Подготовка",
+    "Монтаж",
+    "Моушн-графика",
+    "Экспорт"
+  ],
+  "primary": "macro_f1",
+  "alpha_macro_f1_min": 0.75,
+  "advantage_over_frequency_min": 0.1,
+  "minimum_recall": 0.6666666666666666,
+  "minimum_export_precision": 0.75,
+  "coverage_split": 0.4,
+  "coverage_left_operator": "<=",
+  "segmentation_status": "exploratory_in_lab8_after_lab7",
+  "guard_thresholds_status": "specified_in_lab8_after_lab7",
+  "cost_matrix": [
+    [
+      0,
+      1,
+      1,
+      2
+    ],
+    [
+      1,
+      0,
+      1,
+      2
+    ],
+    [
+      1,
+      1,
+      0,
+      2
+    ],
+    [
+      3,
+      3,
+      3,
+      0
+    ]
+  ],
+  "abstention_cost": 1,
+  "cost_units": "hypothetical_review_priority_not_time_or_money",
+  "hypothesis": {
+    "change": "word_unigrams_to_char_wb_3_5",
+    "minimum_macro_f1_gain": 0.05,
+    "retain_accuracy": true,
+    "retain_recall_each_class": true,
+    "retain_export_precision": true,
+    "do_not_increase_weighted_cost": true
+  },
+  "source_commit": "09a0b46158b8e95ccc283ff9a268d7c612db28e6"
+}

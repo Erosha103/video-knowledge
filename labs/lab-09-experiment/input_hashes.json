@@ -1,0 +1,19 @@
+{
+  "input/lab8/analyze.py": "10ef2e4219e3fb8168755ec8f73394c0f639669821044bc8bf0aee3b2876d80a",
+  "input/lab8/hypothesis.md": "cbd16efa7c4eb7a9835af0cba48bebfaafb5b035c28dd36a7cc1b986197ab55e",
+  "input/lab8/input/lab7/baseline.py": "c1162fdfb1ab49e1e68898d82ed22794cc4ee2d178396e281cbb0e97513fefd4",
+  "input/lab8/input/lab7/input/VERSION_lab6.json": "134d3b86b317f676de2faf736b58184dc46bb1f09ffdea0c04ce58542d881413",
+  "input/lab8/input/lab7/input/clean.jsonl": "d693cba0303a39c5c283767189d210d6bd7f494f2489bb8535fe138e4b35ff95",
+  "input/lab8/input/lab7/input/data_card_lab6.md": "7977d8bf9c38892389c1ee03c98be5ce293b7f09d8dd86e28d202fe7388ee7d4",
+  "input/lab8/input/lab7/input/split_manifest.csv": "9d08e4b7ebde25f3c6e433afa1f2f761cff3f790f146b5cae76bd834682c30ff",
+  "input/lab8/input/lab7/input/vectorizer_lab6.json": "9bdd5594f80d1e83fe13935eb7a8e564c42cc9b528ab1dbaddf0f5a704089fb6",
+  "input/lab8/input/lab7/input_hashes.json": "ee86df7c3f139dd7880c67c778256a3a303e62abc5119180478c9dca2ae30343",
+  "input/lab8/input/lab7/results/metrics.json": "e31a2ba1883e578b7294073e1d6fbce874bda452f4298ef55a70b2077dd3a4ea",
+  "input/lab8/input/lab7/settings.json": "31f324ec77ac7683451c61e63a070201ed5f4c67c97d2fe4ddcae6b3a915cd8c",
+  "input/lab8/input_hashes.json": "c4f4ec8a2a0eab08246613a50594734e3f3e256abb3d6240ebf8c5672646c6a3",
+  "input/lab8/policy.json": "b0d66f271c96e7664b240cc6d35c06610a9ac841b5020877d5f71855db7d598d",
+  "input/lab8/results/analysis_summary.json": "f17d9261a5fddc721429e4e6e2d1eba3403bb85ce6977dc3f33952ee5778b16f",
+  "input/pre_run_log.json": "2203e0c08d31a51db81094fdd203694f37a504f2ff98a3cfd304a752b39af201",
+  "input/reference_validation.csv": "657b553143354ff9947d3c9fb0271c8103cd4aad9f9cd14f7a090f6b7de6efd6",
+  "input/reference_word_model.json": "5f591b56337edadf06b7c62544dea986caaee14960681932c2972beb40ee24b2"
+}

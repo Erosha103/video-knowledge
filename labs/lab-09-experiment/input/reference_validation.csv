@@ -1,0 +1,25 @@
+model,card_id,title,label,prediction,source_group,correct,cost,known_token_fraction,human_verified,annotation_status
+most_frequent,VK007,Список недостающих материалов,Подготовка,Монтаж,G03,False,1,0.34782608695652173,False,draft_constructed
+most_frequent,VK008,Проверка комплекта перед стартом,Подготовка,Монтаж,G03,False,1,0.34782608695652173,False,draft_constructed
+most_frequent,VK009,Материалы по сценам,Подготовка,Монтаж,G03,False,1,0.5769230769230769,False,draft_constructed
+most_frequent,VK019,Хлопок как ориентир,Монтаж,Монтаж,G07,True,0,0.4,False,draft_constructed
+most_frequent,VK020,Речь с внешнего рекордера,Монтаж,Монтаж,G07,True,0,0.30434782608695654,False,draft_constructed
+most_frequent,VK021,Проверка совпадения губ и голоса,Монтаж,Монтаж,G07,True,0,0.42857142857142855,False,draft_constructed
+most_frequent,VK031,Строка из-за границы,Моушн-графика,Монтаж,G11,False,1,0.375,False,draft_constructed
+most_frequent,VK032,Чистое раскрытие надписи,Моушн-графика,Монтаж,G11,False,1,0.38461538461538464,False,draft_constructed
+most_frequent,VK033,Граница появления букв,Моушн-графика,Монтаж,G11,False,1,0.44,False,draft_constructed
+most_frequent,VK043,Громкость после рендера,Экспорт,Монтаж,G15,False,3,0.44,False,draft_constructed
+most_frequent,VK044,Контроль аудио в выдаче,Экспорт,Монтаж,G15,False,3,0.5,False,draft_constructed
+most_frequent,VK045,Звуковая проверка финального файла,Экспорт,Монтаж,G15,False,3,0.44,False,draft_constructed
+tfidf_nb,VK007,Список недостающих материалов,Подготовка,Подготовка,G03,True,0,0.34782608695652173,False,draft_constructed
+tfidf_nb,VK008,Проверка комплекта перед стартом,Подготовка,Подготовка,G03,True,0,0.34782608695652173,False,draft_constructed
+tfidf_nb,VK009,Материалы по сценам,Подготовка,Монтаж,G03,False,1,0.5769230769230769,False,draft_constructed
+tfidf_nb,VK019,Хлопок как ориентир,Монтаж,Экспорт,G07,False,2,0.4,False,draft_constructed
+tfidf_nb,VK020,Речь с внешнего рекордера,Монтаж,Монтаж,G07,True,0,0.30434782608695654,False,draft_constructed
+tfidf_nb,VK021,Проверка совпадения губ и голоса,Монтаж,Монтаж,G07,True,0,0.42857142857142855,False,draft_constructed
+tfidf_nb,VK031,Строка из-за границы,Моушн-графика,Моушн-графика,G11,True,0,0.375,False,draft_constructed
+tfidf_nb,VK032,Чистое раскрытие надписи,Моушн-графика,Моушн-графика,G11,True,0,0.38461538461538464,False,draft_constructed
+tfidf_nb,VK033,Граница появления букв,Моушн-графика,Моушн-графика,G11,True,0,0.44,False,draft_constructed
+tfidf_nb,VK043,Громкость после рендера,Экспорт,Экспорт,G15,True,0,0.44,False,draft_constructed
+tfidf_nb,VK044,Контроль аудио в выдаче,Экспорт,Экспорт,G15,True,0,0.5,False,draft_constructed
+tfidf_nb,VK045,Звуковая проверка финального файла,Экспорт,Экспорт,G15,True,0,0.44,False,draft_constructed

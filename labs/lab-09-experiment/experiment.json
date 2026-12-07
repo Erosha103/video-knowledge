@@ -1,0 +1,78 @@
+{
+  "experiment_id": "E01",
+  "project_author": "Артём Ерошенков",
+  "execution_actor": "Codex AI assistant",
+  "dataset_version": "2.0.1",
+  "source_commit": "da9baa66322e18f18a13966c293df8d18555b7da",
+  "selection_split": "validation",
+  "final_split": "test",
+  "input_fields": [
+    "title",
+    "description"
+  ],
+  "normalization": "NFC + casefold",
+  "baseline": "word_tfidf_nb",
+  "candidate": "char_wb_3_5_nb",
+  "candidate_analyzer": "char_wb",
+  "candidate_ngram_range": [
+    3,
+    5
+  ],
+  "alpha": 1.0,
+  "fit_prior": true,
+  "tf": "raw_count",
+  "smooth_idf": true,
+  "norm": "l2",
+  "dtype": "float64",
+  "seed": null,
+  "randomness_used": false,
+  "minimum_macro_f1_gain": 0.05,
+  "coverage_threshold": 0.4,
+  "coverage_basis": "frozen_train_word_vocabulary",
+  "comparison_tolerance": 1e-12,
+  "baseline_numeric_tolerance": 1e-12,
+  "minimum_accuracy": "10/12",
+  "minimum_recall": [
+    "2/3",
+    "2/3",
+    "1",
+    "1"
+  ],
+  "minimum_export_precision": "3/4",
+  "maximum_mean_cost": "3/12",
+  "special_probes": [
+    {
+      "id": "empty_text",
+      "title": "",
+      "description": "",
+      "role": "guard",
+      "expected": "category_none"
+    },
+    {
+      "id": "inherited_unknown_words",
+      "title": "квазикристаллический зяблик",
+      "description": "",
+      "role": "guard",
+      "expected": "status_not_ok"
+    },
+    {
+      "id": "known_export",
+      "title": "кодек итогового файла",
+      "description": "Проверь разрешение и размер файла.",
+      "role": "diagnostic",
+      "expected": "record_actual"
+    },
+    {
+      "id": "unknown_rights",
+      "role": "guard",
+      "expected": "loader_rejects_unknown"
+    },
+    {
+      "id": "zero_character_features",
+      "title": "☃☃☃",
+      "description": "",
+      "role": "diagnostic",
+      "expected": "record_zero_vector_status"
+    }
+  ]
+}

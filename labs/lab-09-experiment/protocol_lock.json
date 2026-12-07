@@ -1,0 +1,10 @@
+{
+  "experiment_id": "E01",
+  "files": {
+    "experiment.py": "7cb4b55a28de6830a4cd1388c4a0e8d74c961bc0ed7d19d5fcf3803607bc7d1f",
+    "experiment.json": "3f84bd21a79afb5e369800e1261f372c1fbe8dfd1566839f245b2a78595fae4c",
+    "experiment_plan.md": "3a94200f97eeb5fd0ab732d8e19819d530cbea4e77f5c73333d28208d551a6af",
+    "input_hashes.json": "f51af48572146753fa4470818699287a0d31e5e4582d748d1251015d44374ce5",
+    "requirements.txt": "1f7f8812b30d8c40e0a7cd2fb9f36a79a9ad37a582b626f122c3019181aee73c"
+  }
+}
