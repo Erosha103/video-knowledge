@@ -1,0 +1,142 @@
+{
+  "probes": [
+    {
+      "description": "",
+      "expected": "category_none",
+      "id": "empty_text",
+      "observed": {
+        "category": null,
+        "note": "Не задан текст карточки.",
+        "status": "empty_text"
+      },
+      "role": "guard",
+      "title": "",
+      "variant": "word_tfidf_nb"
+    },
+    {
+      "description": "",
+      "expected": "status_not_ok",
+      "id": "inherited_unknown_words",
+      "observed": {
+        "category": "Монтаж",
+        "known_features": 0,
+        "note": "Известных слов нет. Ответ получен только из частот классов; категорию нужно проверить вручную.",
+        "status": "no_known_tokens"
+      },
+      "role": "guard",
+      "title": "квазикристаллический зяблик",
+      "variant": "word_tfidf_nb"
+    },
+    {
+      "description": "Проверь разрешение и размер файла.",
+      "expected": "record_actual",
+      "id": "known_export",
+      "observed": {
+        "category": "Экспорт",
+        "known_features": 4,
+        "note": "Оценка на основе текста.",
+        "status": "ok"
+      },
+      "role": "diagnostic",
+      "title": "кодек итогового файла",
+      "variant": "word_tfidf_nb"
+    },
+    {
+      "expected": "loader_rejects_unknown",
+      "id": "unknown_rights",
+      "rejected": true,
+      "role": "guard",
+      "variant": "word_tfidf_nb"
+    },
+    {
+      "description": "",
+      "expected": "record_zero_vector_status",
+      "id": "zero_character_features",
+      "observed": {
+        "category": "Монтаж",
+        "known_features": 0,
+        "note": "Известных слов нет. Ответ получен только из частот классов; категорию нужно проверить вручную.",
+        "status": "no_known_tokens"
+      },
+      "role": "diagnostic",
+      "title": "☃☃☃",
+      "variant": "word_tfidf_nb"
+    },
+    {
+      "description": "",
+      "expected": "category_none",
+      "id": "empty_text",
+      "observed": {
+        "category": null,
+        "note": "Не задан текст карточки.",
+        "status": "empty_text"
+      },
+      "role": "guard",
+      "title": "",
+      "variant": "char_wb_3_5_nb"
+    },
+    {
+      "description": "",
+      "expected": "status_not_ok",
+      "id": "inherited_unknown_words",
+      "observed": {
+        "category": "Моушн-графика",
+        "known_features": 24,
+        "note": "Оценка на основе текста.",
+        "status": "ok"
+      },
+      "role": "guard",
+      "title": "квазикристаллический зяблик",
+      "variant": "char_wb_3_5_nb"
+    },
+    {
+      "description": "Проверь разрешение и размер файла.",
+      "expected": "record_actual",
+      "id": "known_export",
+      "observed": {
+        "category": "Экспорт",
+        "known_features": 82,
+        "note": "Оценка на основе текста.",
+        "status": "ok"
+      },
+      "role": "diagnostic",
+      "title": "кодек итогового файла",
+      "variant": "char_wb_3_5_nb"
+    },
+    {
+      "expected": "loader_rejects_unknown",
+      "id": "unknown_rights",
+      "rejected": true,
+      "role": "guard",
+      "variant": "char_wb_3_5_nb"
+    },
+    {
+      "description": "",
+      "expected": "record_zero_vector_status",
+      "id": "zero_character_features",
+      "observed": {
+        "category": "Монтаж",
+        "known_features": 0,
+        "note": "Известных слов нет. Ответ получен только из частот классов; категорию нужно проверить вручную.",
+        "status": "no_known_tokens"
+      },
+      "role": "diagnostic",
+      "title": "☃☃☃",
+      "variant": "char_wb_3_5_nb"
+    }
+  ],
+  "scope": "separate_from_validation",
+  "shared_rights_probe_count": 1,
+  "variant_guards": {
+    "char_wb_3_5_nb": {
+      "empty_without_category": true,
+      "inherited_unknown_words_not_ok": false,
+      "unknown_rights_rejected": true
+    },
+    "word_tfidf_nb": {
+      "empty_without_category": true,
+      "inherited_unknown_words_not_ok": true,
+      "unknown_rights_rejected": true
+    }
+  }
+}

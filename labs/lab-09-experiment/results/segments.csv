@@ -1,0 +1,21 @@
+variant,segment_type,segment,n,correct,errors,accuracy,mean_cost
+word_tfidf_nb,class,Подготовка,3,2,1,0.6666666666666666,0.3333333333333333
+word_tfidf_nb,class,Монтаж,3,2,1,0.6666666666666666,0.6666666666666666
+word_tfidf_nb,class,Моушн-графика,3,3,0,1.0,0.0
+word_tfidf_nb,class,Экспорт,3,3,0,1.0,0.0
+word_tfidf_nb,topic,G03,3,2,1,0.6666666666666666,0.3333333333333333
+word_tfidf_nb,topic,G07,3,2,1,0.6666666666666666,0.6666666666666666
+word_tfidf_nb,topic,G11,3,3,0,1.0,0.0
+word_tfidf_nb,topic,G15,3,3,0,1.0,0.0
+word_tfidf_nb,word_coverage,<= 0.4,6,5,1,0.8333333333333334,0.3333333333333333
+word_tfidf_nb,word_coverage,> 0.4,6,5,1,0.8333333333333334,0.16666666666666666
+char_wb_3_5_nb,class,Подготовка,3,3,0,1.0,0.0
+char_wb_3_5_nb,class,Монтаж,3,1,2,0.3333333333333333,1.3333333333333333
+char_wb_3_5_nb,class,Моушн-графика,3,3,0,1.0,0.0
+char_wb_3_5_nb,class,Экспорт,3,3,0,1.0,0.0
+char_wb_3_5_nb,topic,G03,3,3,0,1.0,0.0
+char_wb_3_5_nb,topic,G07,3,1,2,0.3333333333333333,1.3333333333333333
+char_wb_3_5_nb,topic,G11,3,3,0,1.0,0.0
+char_wb_3_5_nb,topic,G15,3,3,0,1.0,0.0
+char_wb_3_5_nb,word_coverage,<= 0.4,6,4,2,0.6666666666666666,0.6666666666666666
+char_wb_3_5_nb,word_coverage,> 0.4,6,6,0,1.0,0.0

@@ -1,0 +1,27 @@
+{
+  "changed": {
+    "baseline_correct": false,
+    "baseline_prediction": "Монтаж",
+    "candidate_correct": true,
+    "candidate_prediction": "Подготовка",
+    "card_id": "VK009",
+    "cost_after": 0,
+    "cost_before": 1,
+    "label": "Подготовка",
+    "prediction_changed": true,
+    "title": "Материалы по сценам"
+  },
+  "selection_rule": "first card_id in each group, no manual selection",
+  "unchanged": {
+    "baseline_correct": true,
+    "baseline_prediction": "Подготовка",
+    "candidate_correct": true,
+    "candidate_prediction": "Подготовка",
+    "card_id": "VK007",
+    "cost_after": 0,
+    "cost_before": 0,
+    "label": "Подготовка",
+    "prediction_changed": false,
+    "title": "Список недостающих материалов"
+  }
+}

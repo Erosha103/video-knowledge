@@ -1,0 +1,30 @@
+{
+  "accepted": false,
+  "action": "не включать",
+  "checks": {
+    "accuracy_not_lower": true,
+    "empty_without_category": true,
+    "export_precision_not_lower": false,
+    "inherited_unknown_words_not_ok": false,
+    "macro_f1_gain": false,
+    "mean_cost_not_higher": false,
+    "recall_each_class_not_lower": false,
+    "unknown_rights_rejected": true
+  },
+  "code_sha256": "7cb4b55a28de6830a4cd1388c4a0e8d74c961bc0ed7d19d5fcf3803607bc7d1f",
+  "config_sha256": "3f84bd21a79afb5e369800e1261f372c1fbe8dfd1566839f245b2a78595fae4c",
+  "experiment_id": "E01",
+  "failed_checks": [
+    "macro_f1_gain",
+    "recall_each_class_not_lower",
+    "export_precision_not_lower",
+    "mean_cost_not_higher",
+    "inherited_unknown_words_not_ok"
+  ],
+  "hypothesis": "H1",
+  "macro_f1_absolute_gain": -0.018452380952380887,
+  "protocol_commit": "7ac5ec70ab74a466985b43d485a623d69e30a81c",
+  "selected_variant": "word_tfidf_nb",
+  "special_checks_sha256": "9f7e5610c4f263f5774c1aa5182c57ead2eb38ff0c0ca2b899cb20913709767e",
+  "validation_metrics_sha256": "36def49ae3380f189de7c95015c65c7c36654c433b8d41b2dc84ced745722650"
+}
