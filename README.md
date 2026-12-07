@@ -47,3 +47,5 @@ python3 knowledge.py show easing
 - [Лабораторная работа 7 - Baseline для карточек видеопроизводства](labs/lab-07-baseline/README.md): частотный контроль, TF-IDF + MultinomialNB, фиксированные настройки, validation-метрики и разбор всех случаев. [Notebook](labs/lab-07-baseline/lab07_baseline.ipynb).
 
 - [Лабораторная работа 8 - Метрики и анализ ошибок](labs/lab-08-metrics/README.md): спецификация показателей, ручной расчёт, сегменты baseline, таксономия ошибок и гипотеза для следующего эксперимента. [Notebook](labs/lab-08-metrics/lab08_metrics.ipynb).
+
+- [Лабораторная работа 9 - Эксперимент с улучшением](labs/lab-09-experiment/README.md): зарегистрированный протокол, сравнение словесного и символьного TF-IDF, отрицательный результат H1 и отложенный контроль выбранного baseline. [Notebook](labs/lab-09-experiment/lab09_experiment.ipynb).

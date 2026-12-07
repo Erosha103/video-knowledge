@@ -1,0 +1,127 @@
+{
+  "decision_revised_after_test": false,
+  "metrics": {
+    "abstentions_by_class": [
+      0,
+      0,
+      0,
+      0
+    ],
+    "accuracy": 0.8333333333333334,
+    "confusion_matrix": [
+      [
+        3,
+        0,
+        0,
+        0
+      ],
+      [
+        0,
+        2,
+        0,
+        1
+      ],
+      [
+        0,
+        0,
+        2,
+        1
+      ],
+      [
+        0,
+        0,
+        0,
+        3
+      ]
+    ],
+    "correct": 10,
+    "errors": 2,
+    "macro_f1": 0.8375,
+    "mean_cost": 0.3333333333333333,
+    "n": 12,
+    "per_class": [
+      {
+        "category": "Подготовка",
+        "f1": 1.0,
+        "fn": 0,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 1.0,
+        "support": 3,
+        "tp": 3
+      },
+      {
+        "category": "Монтаж",
+        "f1": 0.8,
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "support": 3,
+        "tp": 2
+      },
+      {
+        "category": "Моушн-графика",
+        "f1": 0.8,
+        "fn": 1,
+        "fp": 0,
+        "precision": 1.0,
+        "recall": 0.6666666666666666,
+        "support": 3,
+        "tp": 2
+      },
+      {
+        "category": "Экспорт",
+        "f1": 0.75,
+        "fn": 0,
+        "fp": 2,
+        "precision": 0.6,
+        "recall": 1.0,
+        "support": 3,
+        "tp": 3
+      }
+    ],
+    "prediction_coverage": 1.0,
+    "total_cost": 4
+  },
+  "n_test": 12,
+  "refit_train_plus_validation": false,
+  "representation": {
+    "fit_split": "train",
+    "idf_sha256": "719607027eb268c6e312dd826333a71f112260f7264642de55dc7fdc581fc1f1",
+    "model_weights_sha256": "8d9847c91ae701f5f7731685134a0b68f219389a8eadef9d4631404e59ef2893",
+    "n_train": 24,
+    "train_ids": [
+      "VK001",
+      "VK002",
+      "VK003",
+      "VK004",
+      "VK005",
+      "VK006",
+      "VK013",
+      "VK014",
+      "VK015",
+      "VK016",
+      "VK017",
+      "VK018",
+      "VK025",
+      "VK026",
+      "VK027",
+      "VK028",
+      "VK029",
+      "VK030",
+      "VK037",
+      "VK038",
+      "VK039",
+      "VK040",
+      "VK041",
+      "VK042"
+    ],
+    "vocabulary_sha256": "c553d2629d8344fd1470b3b8a07d2351974e1f7f88ea85a408ad044f11c6f096",
+    "vocabulary_size": 415
+  },
+  "selected_variant": "word_tfidf_nb",
+  "selection_commit": "ce4b274cf08dae34f6583717b9ffcf47a947f052",
+  "selection_sha256": "49ff7a3b5569469b4d08f86343ab22e2ed41f5d61675d873952744af84110c44",
+  "test_previously_seen_in_eda": true
+}

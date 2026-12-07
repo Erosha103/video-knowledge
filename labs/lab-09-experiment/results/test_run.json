@@ -1,0 +1,10 @@
+{
+  "command": "python experiment.py test",
+  "executed_at_utc": "2026-12-07T18:34:26+00:00",
+  "execution_actor": "Codex AI assistant",
+  "experiment_id": "E01",
+  "phase": "test",
+  "project_author": "Артём Ерошенков",
+  "protocol_commit": "7ac5ec70ab74a466985b43d485a623d69e30a81c",
+  "selection_commit": "ce4b274cf08dae34f6583717b9ffcf47a947f052"
+}
