@@ -1,0 +1,58 @@
+{
+  "guards": {
+    "empty_probe_without_category": true,
+    "unknown_rights_probe_rejected": true,
+    "unsupported_probe_status_ok": false,
+    "validation_n": 12,
+    "validation_unknown_rights": 0
+  },
+  "probes": [
+    {
+      "case": "empty_text",
+      "description": "",
+      "n": 1,
+      "observed": {
+        "category": null,
+        "note": "Не задан текст карточки.",
+        "status": "empty_text"
+      },
+      "scope": "special_probe",
+      "title": ""
+    },
+    {
+      "case": "no_known_tokens",
+      "description": "",
+      "n": 1,
+      "observed": {
+        "category": "Монтаж",
+        "known_features": 0,
+        "note": "Известных слов нет. Ответ получен только из частот классов; категорию нужно проверить вручную.",
+        "status": "no_known_tokens"
+      },
+      "scope": "special_probe",
+      "title": "квазикристаллический зяблик"
+    },
+    {
+      "case": "known_export",
+      "description": "Проверь разрешение и размер файла.",
+      "n": 1,
+      "observed": {
+        "category": "Экспорт",
+        "known_features": 4,
+        "note": "Оценка на основе текста.",
+        "status": "ok"
+      },
+      "scope": "special_probe",
+      "title": "кодек итогового файла"
+    },
+    {
+      "card_id": "VK001",
+      "case": "unknown_rights",
+      "message": "Недопущенная карточка",
+      "n": 1,
+      "rejected": true,
+      "scope": "special_probe"
+    }
+  ],
+  "scope": "separate_from_12_validation"
+}

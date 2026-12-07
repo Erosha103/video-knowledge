@@ -1,0 +1,9 @@
+model,true_category,Подготовка,Монтаж,Моушн-графика,Экспорт
+most_frequent,Подготовка,0,3,0,0
+most_frequent,Монтаж,0,3,0,0
+most_frequent,Моушн-графика,0,3,0,0
+most_frequent,Экспорт,0,3,0,0
+tfidf_nb,Подготовка,2,1,0,0
+tfidf_nb,Монтаж,0,2,0,1
+tfidf_nb,Моушн-графика,0,0,3,0
+tfidf_nb,Экспорт,0,0,0,3

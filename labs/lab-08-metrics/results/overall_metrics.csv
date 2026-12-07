@@ -1,0 +1,3 @@
+model,n,correct,errors,macro_f1,accuracy,prediction_coverage,total_cost,mean_cost
+most_frequent,12,3,9,0.1,0.25,1.0,15,1.25
+tfidf_nb,12,10,2,0.8309523809523809,0.8333333333333334,1.0,3,0.25

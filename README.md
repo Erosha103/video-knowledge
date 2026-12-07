@@ -45,3 +45,5 @@ python3 knowledge.py show easing
 - [Лабораторная работа 6 - Разметка и подготовка данных](labs/lab-06-annotation/README.md): инструкция, пилотная разметка, альтернативный контроль, набор 2.0.1 и подготовка признаков только по train. [Notebook](labs/lab-06-annotation/lab06_annotation.ipynb).
 
 - [Лабораторная работа 7 - Baseline для карточек видеопроизводства](labs/lab-07-baseline/README.md): частотный контроль, TF-IDF + MultinomialNB, фиксированные настройки, validation-метрики и разбор всех случаев. [Notebook](labs/lab-07-baseline/lab07_baseline.ipynb).
+
+- [Лабораторная работа 8 - Метрики и анализ ошибок](labs/lab-08-metrics/README.md): спецификация показателей, ручной расчёт, сегменты baseline, таксономия ошибок и гипотеза для следующего эксперимента. [Notebook](labs/lab-08-metrics/lab08_metrics.ipynb).

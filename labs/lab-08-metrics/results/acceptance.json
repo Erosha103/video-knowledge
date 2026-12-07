@@ -1,0 +1,30 @@
+{
+  "most_frequent": {
+    "checks": {
+      "advantage_over_frequency": false,
+      "empty_without_category": true,
+      "export_precision": false,
+      "macro_f1_target": false,
+      "no_unknown_rights": true,
+      "recall_each_class": false,
+      "unknown_rights_probe_rejected": true,
+      "unsupported_not_marked_ok": true
+    },
+    "offline_conditions_met": false,
+    "product_ready": false
+  },
+  "tfidf_nb": {
+    "checks": {
+      "advantage_over_frequency": true,
+      "empty_without_category": true,
+      "export_precision": true,
+      "macro_f1_target": true,
+      "no_unknown_rights": true,
+      "recall_each_class": true,
+      "unknown_rights_probe_rejected": true,
+      "unsupported_not_marked_ok": true
+    },
+    "offline_conditions_met": true,
+    "product_ready": false
+  }
+}

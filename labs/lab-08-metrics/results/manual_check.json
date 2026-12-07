@@ -1,0 +1,17 @@
+{
+  "accuracy": 0.8333333333333334,
+  "accuracy_fraction": "5/6",
+  "all_refused_accuracy": 0.0,
+  "all_refused_macro_f1": 0.0,
+  "all_refused_n": 4,
+  "empty_dataset_metrics_defined": false,
+  "ideal_macro_f1": 1.0,
+  "macro_f1": 0.830952380952381,
+  "macro_f1_fraction": "349/420",
+  "per_class_f1": {
+    "Монтаж": "2/3",
+    "Моушн-графика": "1",
+    "Подготовка": "4/5",
+    "Экспорт": "6/7"
+  }
+}

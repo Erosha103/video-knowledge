@@ -1,0 +1,204 @@
+{
+  "conditions": {
+    "analysis_code_sha256": "10ef2e4219e3fb8168755ec8f73394c0f639669821044bc8bf0aee3b2876d80a",
+    "baseline_model_sha256": "a8c5c9d7efc4e1e39861aea8a1a02d12058dd34f436059acac89696287a8a1ac",
+    "baseline_unchanged": true,
+    "dataset_version": "2.0.1",
+    "evaluation_split": "validation",
+    "fit_split": "train",
+    "input_manifest_sha256": "c4f4ec8a2a0eab08246613a50594734e3f3e256abb3d6240ebf8c5672646c6a3",
+    "new_hypothesis_executed": false,
+    "policy_sha256": "b0d66f271c96e7664b240cc6d35c06610a9ac841b5020877d5f71855db7d598d",
+    "source_commit": "09a0b46158b8e95ccc283ff9a268d7c612db28e6",
+    "test_evaluated": false,
+    "validation_ids": [
+      "VK007",
+      "VK008",
+      "VK009",
+      "VK019",
+      "VK020",
+      "VK021",
+      "VK031",
+      "VK032",
+      "VK033",
+      "VK043",
+      "VK044",
+      "VK045"
+    ]
+  },
+  "models": {
+    "most_frequent": {
+      "abstentions_by_class": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accuracy": 0.25,
+      "confusion_matrix": [
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ],
+        [
+          0,
+          3,
+          0,
+          0
+        ]
+      ],
+      "correct": 3,
+      "errors": 9,
+      "macro_f1": 0.1,
+      "mean_cost": 1.25,
+      "n": 12,
+      "per_class": [
+        {
+          "category": "Подготовка",
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3,
+          "tp": 0
+        },
+        {
+          "category": "Монтаж",
+          "f1": 0.4,
+          "fn": 0,
+          "fp": 9,
+          "precision": 0.25,
+          "recall": 1.0,
+          "support": 3,
+          "tp": 3
+        },
+        {
+          "category": "Моушн-графика",
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3,
+          "tp": 0
+        },
+        {
+          "category": "Экспорт",
+          "f1": 0.0,
+          "fn": 3,
+          "fp": 0,
+          "precision": 0.0,
+          "recall": 0.0,
+          "support": 3,
+          "tp": 0
+        }
+      ],
+      "prediction_coverage": 1.0,
+      "total_cost": 15
+    },
+    "tfidf_nb": {
+      "abstentions_by_class": [
+        0,
+        0,
+        0,
+        0
+      ],
+      "accuracy": 0.8333333333333334,
+      "confusion_matrix": [
+        [
+          2,
+          1,
+          0,
+          0
+        ],
+        [
+          0,
+          2,
+          0,
+          1
+        ],
+        [
+          0,
+          0,
+          3,
+          0
+        ],
+        [
+          0,
+          0,
+          0,
+          3
+        ]
+      ],
+      "correct": 10,
+      "errors": 2,
+      "macro_f1": 0.8309523809523809,
+      "mean_cost": 0.25,
+      "n": 12,
+      "per_class": [
+        {
+          "category": "Подготовка",
+          "f1": 0.8,
+          "fn": 1,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 0.6666666666666666,
+          "support": 3,
+          "tp": 2
+        },
+        {
+          "category": "Монтаж",
+          "f1": 0.6666666666666666,
+          "fn": 1,
+          "fp": 1,
+          "precision": 0.6666666666666666,
+          "recall": 0.6666666666666666,
+          "support": 3,
+          "tp": 2
+        },
+        {
+          "category": "Моушн-графика",
+          "f1": 1.0,
+          "fn": 0,
+          "fp": 0,
+          "precision": 1.0,
+          "recall": 1.0,
+          "support": 3,
+          "tp": 3
+        },
+        {
+          "category": "Экспорт",
+          "f1": 0.8571428571428571,
+          "fn": 0,
+          "fp": 1,
+          "precision": 0.75,
+          "recall": 1.0,
+          "support": 3,
+          "tp": 3
+        }
+      ],
+      "prediction_coverage": 1.0,
+      "total_cost": 3
+    }
+  },
+  "product_metrics": {
+    "categorization_time": null,
+    "search_success": null,
+    "suggestion_acceptance": null
+  }
+}
