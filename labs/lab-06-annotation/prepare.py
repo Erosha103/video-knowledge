@@ -145,204 +145,260 @@ def transform(rows, vectorizer):
     return result
 
 
+def extract_human_form(path, participant, items, guideline_version):
+    """Извлекает ответы из DOCX без изменения исходника, на стандартной библиотеке."""
+    from zipfile import ZipFile
+    from xml.etree import ElementTree as ET
+    ns={'w':'http://schemas.openxmlformats.org/wordprocessingml/2006/main'}
+    with ZipFile(path) as archive:
+        body=ET.fromstring(archive.read('word/document.xml'))
+    paragraphs=[''.join(t.text or '' for t in p.findall('.//w:t',ns))
+                for p in body.findall('.//w:p',ns)]
+    ids=[s.removeprefix('ID:').strip() for s in paragraphs if s.startswith('ID:')]
+    tables=[]
+    for table_node in body.findall('.//w:tbl',ns):
+        values={}
+        for row in table_node.findall('w:tr',ns):
+            cells=row.findall('w:tc',ns)
+            if len(cells)==2:
+                text=[''.join(t.text or '' for t in c.findall('.//w:t',ns)).strip() for c in cells]
+                values[text[0]]=text[1]
+        if set(values)=={'Категория','Уверенность','Цитата из карточки','Обоснование'}:
+            tables.append(values)
+    if len(ids)!=len(tables) or len(ids)!=len(set(ids)) or set(ids)!=set(items):
+        raise ValueError('Форма не соответствует полному пилоту: '+path.name)
+    reverse={label:rule for rule,label in {'R0':'спорный','R1':'Подготовка','R2':'Монтаж','R3':'Моушн-графика','R4':'Экспорт'}.items()}
+    rows=[]
+    for item_id,values in zip(ids,tables):
+        item=items[item_id]
+        if item['title'] not in '\n'.join(paragraphs) or item['description'] not in paragraphs:
+            raise ValueError('В форме изменён текст карточки: '+item_id)
+        label=values['Категория'].strip()
+        if label.casefold()=='спорный':label='спорный'
+        rows.append({'item_id':item_id,'label':label,'confidence':values['Уверенность'].casefold(),
+                     'rule_id':reverse.get(label,''),'evidence':values['Цитата из карточки'],
+                     'rationale':values['Обоснование'],'annotator_id':participant['annotator_id'],
+                     'annotator_type':'human','guideline_version':guideline_version,
+                     'annotation_date':participant['annotation_date']})
+    return rows
+
+
+def resolve_pair(a, b, decision=None):
+    """Совпадение допускает выпуск; конфликт сохраняется до отдельного разбора."""
+    agreed=a['label']==b['label'] and a['label']!='спорный'
+    if decision is not None:
+        if decision['annotator_type']!='human':
+            raise ValueError('Согласование должно быть записано человеком')
+        label=decision['label'];reason=decision['rationale'];method='human_adjudication'
+    elif agreed:
+        label=a['label'];reason='Совпали две самостоятельные человеческие метки.';method='two_human_labels_agree'
+    else:
+        label='спорный';reason='Сохранены оба ответа; требуется разбор участниками.';method='pending_human_adjudication'
+    return {'final_label':label,'human_verified':label!='спорный',
+            'final_status':'human_pilot_confirmed' if label!='спорный' else 'withheld_ambiguous',
+            'decision_method':method,'reason':reason}
+
+
 def prepare(root=ROOT):
     root=Path(root)
     for folder in ['data','results','features']:(root/folder).mkdir(exist_ok=True)
     expected=json.loads((root/'input_hashes.json').read_text(encoding='utf-8'))
     for name,digest in expected.items():
-        if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest: raise ValueError('Изменён вход: '+name)
+        if hashlib.sha256((root/name).read_bytes()).hexdigest()!=digest:
+            raise ValueError('Изменён вход: '+name)
     config=json.loads((root/'input/config.json').read_text(encoding='utf-8'))
-    version=config['dataset_version']; parent_version=config['parent_dataset_version']
-    source_version=config.get('source_dataset_version',parent_version)
-    guideline_version=config['guideline_version']; label_version=config['label_version']
-    preprocessing_version=config['preprocessing_version']; prepared_on=config['prepared_on']
-    for value in [version,parent_version,source_version,guideline_version,label_version,preprocessing_version]:
+    version=config['dataset_version'];parent=config['parent_dataset_version']
+    guideline=config['guideline_version'];labels=config['label_version'];prep=config['preprocessing_version']
+    for value in [version,parent,guideline,labels,prep]:
         if not isinstance(value,str) or not re.fullmatch(r'\d+\.\d+(?:\.\d+)?',value):
             raise ValueError('Неверный формат версии')
     raw=read_jsonl(root/'input/raw_v1_1.jsonl');clean,removed=clean_raw(raw)
-    baseline=read_csv(root/'input/split_v1_1.csv')
-    base={r['card_id']:r for r in baseline}
-    for r in clean:
-        if r['card_id'] not in base or any(str(r[k])!=str(base[r['card_id']][k]) for k in ['source_group','category_gold','split','content_sha256']):
+    baseline=read_csv(root/'input/split_v1_1.csv');base={r['card_id']:r for r in baseline}
+    if len(clean)!=len(base):raise ValueError('Не совпал состав исходного clean')
+    for row in clean:
+        if row['card_id'] not in base or any(str(row[k])!=str(base[row['card_id']][k]) for k in ['source_group','category_gold','split','content_sha256']):
             raise ValueError('Изменён исходный split или текст')
-    if len(clean)!=len(baseline): raise ValueError('Не совпал состав clean')
-    overlaps=check_splits(clean)
-    items={r['item_id']:r for r in read_jsonl(root/'input/pilot_items.jsonl')}
-    mapping={r['item_id']:r['card_id'] for r in read_csv(root/'input/pilot_mapping.csv')}
-    initial=read_csv(root/'annotations/pilot_initial.csv')
-    if set(items)!=set(mapping) or set(items)!={r['item_id'] for r in initial} or len(initial)!=len(items):
-        raise ValueError('Разметка не соответствует пилоту')
-    byid={r['card_id']:r for r in clean};final=[];journal=[]
-    planned=config['pilot_card_ids']
-    if len(planned)!=len(set(planned)) or set(mapping.values())!=set(planned) or len(mapping)!=len(planned):
+    check_splits(clean)
+    byid={r['card_id']:r for r in clean}
+    source_items=read_jsonl(root/'input/human_pilot_items.jsonl')
+    items={r['item_id']:r for r in source_items}
+    mapping_rows=read_csv(root/'input/human_pilot_mapping.csv')
+    mapping={r['item_id']:r['card_id'] for r in mapping_rows}
+    planned=config['human_pilot_card_ids']
+    if len(items)!=len(source_items) or len(mapping)!=len(mapping_rows) or set(items)!=set(mapping) or len(planned)!=len(set(planned)) or set(planned)!=set(mapping.values()):
         raise ValueError('Пилот не соответствует заранее выбранным карточкам')
     selected=[byid[cid] for cid in planned if cid in byid]
     if len(selected)!=len(planned) or any(r['split']!='train' for r in selected):
         raise ValueError('Пилот вышел за train')
     for category in CLASSES:
         subset=[r for r in selected if r['category_gold']==category]
-        if len(subset)!=config['pilot_per_class'] or len({r['source_group'] for r in subset})!=config['pilot_groups_per_class']:
+        if len(subset)!=3 or len({r['source_group'] for r in subset})!=2:
             raise ValueError('Нарушен план охвата пилота')
     examples=set(re.findall(r'VK\d{3}',(root/'annotation_guideline.md').read_text(encoding='utf-8')))
-    if examples & set(planned) or not examples <= {r['card_id'] for r in clean if r['split']=='train'}:
+    if examples&set(planned) or not examples<={r['card_id'] for r in clean if r['split']=='train'}:
         raise ValueError('Примеры инструкции пересекаются с пилотом или вышли за train')
-    review_rows=read_csv(root/'annotations/pilot_review.csv')
-    reviews={r['item_id']:r for r in review_rows}
-    if len(reviews)!=len(review_rows) or set(reviews)!=set(items):
-        raise ValueError('Повторный разбор не соответствует пилоту')
-    agreement=agreement_report(initial,review_rows)
-    blocked_groups=set(); quarantine=[]
-    for a in initial:
-        item=items[a['item_id']];cid=mapping[a['item_id']];review=reviews[a['item_id']]
-        if byid[cid]['split']!='train': raise ValueError('Пилот вышел за train')
-        if any(item[f]!=byid[cid][f] for f in ['title','description']):
+    for item_id,item in items.items():
+        if any(item[f]!=byid[mapping[item_id]][f] for f in ['title','description']):
             raise ValueError('Изменён текст пилота')
-        validate_annotation(a,item,config,config['initial_guideline_version'])
-        validate_annotation(review,item,config)
-        label=review['label']
-        ambiguous=label=='спорный'
-        changed=a['label']!=label
-        conflicts_draft=label!=byid[cid]['category_gold']
-        if ambiguous or conflicts_draft:
+    provenance=json.loads((root/'input/human_provenance.json').read_text(encoding='utf-8'))
+    participants=provenance['participants']
+    if len(participants)!=2 or len({p['annotator_id'] for p in participants})!=2:
+        raise ValueError('Нужны два различных участника')
+    if not provenance['declared_independent_human_annotation']:
+        raise ValueError('Самостоятельность проходов не подтверждена участником проекта')
+    passes=[]
+    for person in participants:
+        path=root/person['source_document']
+        if hashlib.sha256(path.read_bytes()).hexdigest()!=person['source_sha256']:
+            raise ValueError('Изменён исходный DOCX')
+        if person['annotation_date']<provenance['form_prepared_on']:
+            raise ValueError('Дата разметки раньше подготовки бланка')
+        answers=extract_human_form(path,person,items,guideline)
+        for answer in answers:validate_annotation(answer,items[answer['item_id']],config)
+        passes.append(answers)
+    a={r['item_id']:r for r in passes[0]};b={r['item_id']:r for r in passes[1]}
+    agreement=agreement_report(passes[0],passes[1])
+    decisions=read_csv(root/'annotations/human_adjudication.csv')
+    review={r['item_id']:r for r in decisions}
+    if len(review)!=len(decisions) or not set(review)<=set(items):raise ValueError('Неверный список согласований')
+    for item_id,decision in review.items():validate_annotation(decision,items[item_id],config)
+    final=[];journal=[];blocked_groups=set()
+    for item in source_items:
+        item_id=item['item_id'];cid=mapping[item_id]
+        result=resolve_pair(a[item_id],b[item_id],review.get(item_id))
+        row={'item_id':item_id,'card_id':cid,'label_a':a[item_id]['label'],'label_b':b[item_id]['label'],
+             **result,'guideline_version':guideline,'label_version':labels}
+        final.append(row)
+        if result['final_label']=='спорный' or result['final_label']!=byid[cid]['category_gold']:
             blocked_groups.add(byid[cid]['source_group'])
-        final.append({**review,'card_id':cid,'initial_label':a['label'],
-                      'review_label':label,'final_label':label,
-                      'final_status':'withheld_ambiguous' if ambiguous else 'provisional_ai_reviewed',
-                      'human_verified':False})
-        decision=('отложить до уточнения' if ambiguous else
-                  'изменить предварительную метку' if changed else 'подтвердить предварительную метку')
-        journal.append({'item_id':a['item_id'],'card_id':cid,'initial_label':a['label'],
-                        'review_label':label,'final_label':label,'decision':decision,
-                        'reason':review['rationale'],'guideline_version':guideline_version,
-                        'label_version':label_version,'reviewer':review['annotator_id'],
-                        'reviewer_type':review['annotator_type'],'date':review['annotation_date']})
-    # Метка действительно может измениться. Группу не выпускаем, пока не проверены
-    # все связанные варианты; это сохраняет групповой split и не правит test.
-    for r in clean:
-        if r['source_group'] in blocked_groups:
-            quarantine.append({'card_id':r['card_id'],'source_group':r['source_group'],
-                               'split':r['split'],'reason':'unresolved_or_changed_pilot_label',
-                               'action':'review_all_group_variants_before_release'})
+        journal.append({**row,'rationale_a':a[item_id]['rationale'],'rationale_b':b[item_id]['rationale'],
+                        'reviewer':review[item_id]['annotator_id'] if item_id in review else ' / '.join(p['annotator_id'] for p in participants),
+                        'reviewer_type':'human','date':config['prepared_on']})
+    quarantine=[{'card_id':r['card_id'],'source_group':r['source_group'],'split':r['split'],
+                 'reason':'unresolved_or_changed_human_label','action':'review_all_group_variants_before_release'}
+                for r in clean if r['source_group'] in blocked_groups]
     clean=[r for r in clean if r['source_group'] not in blocked_groups]
-    controlled={r['card_id']:r for r in final if r['final_label']!='спорный'
-                and byid[r['card_id']]['source_group'] not in blocked_groups}
-    write_csv(root/'annotations/quarantine.csv',quarantine,
-              ['card_id','source_group','split','reason','action'])
-    # Контрольные ситуации отделены от raw/clean и не меняют test.
-    boundaries={r['item_id']:r for r in json.loads((root/'input/boundary_cases.json').read_text(encoding='utf-8'))}
-    boundary_reviews=read_csv(root/'annotations/boundary_review.csv');boundary_result=[]
-    if len(boundary_reviews)!=len(boundaries) or set(boundaries)!={r['item_id'] for r in boundary_reviews}: raise ValueError('Неполный или повторный контроль границ')
-    for a in boundary_reviews:
-        case=boundaries[a['item_id']];validate_annotation(a,case,config,config['boundary_guideline_version'])
-        match=a['label']==case['reference_label'] and a['rule_id']==case['reference_rule']
-        if not match: raise ValueError('Не пройден пограничный контроль: '+a['item_id'])
-        boundary_result.append({**case,'actual_label':a['label'],'confidence':a['confidence'],'rationale':a['rationale'],'matches_rule_reference':match})
-        if a['label']=='спорный':
-            journal.append({'item_id':a['item_id'],'card_id':'','initial_label':a['label'],'review_label':a['label'],'final_label':'спорный',
-                            'decision':'вернуть для разделения; не добавлять в основной набор','reason':a['rationale'],
-                            'guideline_version':guideline_version,'label_version':label_version,'reviewer':'ai_assistant_01','reviewer_type':'AI_assistant','date':prepared_on})
+    accepted={r['card_id']:r for r in final if r['human_verified'] and byid[r['card_id']]['source_group'] not in blocked_groups}
+    for row in clean:
+        label=accepted.get(row['card_id'])
+        row.update(dataset_version=version,parent_dataset_version=parent,source_dataset_version='1.1',
+                   guideline_version=guideline,label_version=labels,preprocessing_version=prep,
+                   reviewed_in_pilot=bool(label),human_verified=bool(label),
+                   review_status='human_double_annotated' if label else 'not_double_annotated',
+                   label_origin='human_double_annotation' if label else 'draft_constructed',
+                   annotation_status='human_pilot_confirmed' if label else 'draft_constructed')
+        if label:row['category_gold']=label['final_label']
+    overlaps=check_splits(clean)
+    write_csv(root/'annotations/pilot_initial.csv',passes[0]+passes[1])
+    write_csv(root/'annotations/Eroshenkov_Artem_LR6_initial.csv',passes[0])
+    write_csv(root/'annotations/Zhukov_Maksim_LR6_initial.csv',passes[1])
     write_csv(root/'annotations/pilot_final.csv',final)
     write_csv(root/'annotations/decision_log.csv',journal)
-    write_csv(root/'results/boundary_control.csv',boundary_result)
-    compatibility=sum(byid[r['card_id']]['category_gold']==r['final_label'] for r in final)
-    for r in clean:
-        cid=r['card_id'];review=controlled.get(cid)
-        r['dataset_version']=version;r['parent_dataset_version']=parent_version;r['source_dataset_version']=source_version
-        r['guideline_version']=guideline_version;r['label_version']=label_version;r['preprocessing_version']=preprocessing_version
-        r['reviewed_in_pilot']=bool(review);r['human_verified']=False
-        r['review_status']='ai_review_not_independent' if review else 'not_reviewed'
-        r['label_origin']='draft_constructed'
-        if review:
-            r['category_gold']=review['final_label'];r['annotation_status']='ai_reviewed_provisional'
-    check_splits(clean)
-    write_jsonl(root/'data/clean.jsonl',clean)
-    raw_version=[dict(r,dataset_version=version,parent_dataset_version=parent_version,source_dataset_version=source_version) for r in raw]
-    write_jsonl(root/'data/raw.jsonl',raw_version)
-    write_csv(root/'data/exclusions.csv',removed)
-    write_csv(root/'data/split_manifest.csv',[{k:r[k] for k in ['card_id','source_group','category_gold','split','content_sha256','review_status']} for r in clean])
-    train=[r for r in clean if r['split']=='train'];vectorizer=fit_vectorizer(train,preprocessing_version)
+    write_csv(root/'annotations/quarantine.csv',quarantine,['card_id','source_group','split','reason','action'])
+    write_csv(root/'results/human_disagreements.csv',agreement['disagreements'],['item_id','initial_label','review_label'])
+    write_jsonl(root/'data/raw.jsonl',[dict(r,dataset_version=version,parent_dataset_version=parent,source_dataset_version='1.1') for r in raw])
+    write_jsonl(root/'data/clean.jsonl',clean);write_csv(root/'data/exclusions.csv',removed)
+    write_csv(root/'data/split_manifest.csv',[{k:r[k] for k in ['card_id','source_group','category_gold','split','content_sha256','review_status','human_verified']} for r in clean])
+    train=[r for r in clean if r['split']=='train'];vectorizer=fit_vectorizer(train,prep)
     write_json(root/'data/vectorizer.json',vectorizer)
-    feature_stats=[]
+    split_stats=[]
     for split in ['train','validation','test']:
         subset=[r for r in clean if r['split']==split];vectors=transform(subset,vectorizer)
         write_jsonl(root/f'features/{split}.jsonl',vectors)
         write_csv(root/f'data/labels_{split}.csv',[{k:r[k] for k in ['card_id','category_gold','source_group','review_status','human_verified']} for r in subset])
-        feature_stats.append({'split':split,'cards':len(subset),'groups':len({r['source_group'] for r in subset}),
-                              'pilot_checked':sum(r['reviewed_in_pilot'] for r in subset),'empty_feature_vectors':sum(not r['indices'] for r in vectors)})
-    stats={'prepared_on':prepared_on,'dataset_version':version,'guideline_version':guideline_version,'label_version':label_version,'preprocessing_version':preprocessing_version,
-           'raw_records':len(raw),'clean_records':len(clean),'excluded_records':len(removed),
-           'pilot_records':len(initial),'pilot_classes':dict(Counter(r['final_label'] for r in final)),
-           'pilot_confidence':dict(Counter(r['confidence'] for r in final)),
-           'pilot_corrected_labels':sum(r['initial_label']!=r['final_label'] for r in final),
-           'matches_inherited_draft_labels':compatibility,'boundary_cases':len(boundary_result),
-           'boundary_reference_matches':sum(r['matches_rule_reference'] for r in boundary_result),
-           'ambiguous_boundary_cases':sum(r['actual_label']=='спорный' for r in boundary_result),
-           'independent_human_annotators':0,'annotator_type':'AI_assistant',
-           'human_agreement_criterion_met':False,'inter_annotator_agreement':None,'cohen_kappa':None,
-           'ai_review_agreement':agreement,'review_is_independent':False,
-           'quarantined_records':len(quarantine),'quarantined_groups':len(blocked_groups),
-           'control_method':config['agreement_method'],'input_fields':['title','description'],
-           'vectorizer_train_documents':len(train),'vocabulary_size':len(vectorizer['vocabulary']),
-           'model_trained':False,'independent_evaluation_ready':False,'split_statistics':feature_stats,'overlaps':overlaps}
+        split_stats.append({'split':split,'cards':len(subset),'groups':len({r['source_group'] for r in subset}),
+                            'pilot_checked':sum(r['human_verified'] for r in subset),'empty_feature_vectors':sum(not r['indices'] for r in vectors)})
+    boundaries={r['item_id']:r for r in json.loads((root/'input/boundary_cases.json').read_text(encoding='utf-8'))}
+    boundary_answers=read_csv(root/'annotations/boundary_review.csv');boundary=[]
+    if len(boundary_answers)!=len(boundaries) or len({r['item_id'] for r in boundary_answers})!=len(boundaries):
+        raise ValueError('Неполный или повторный контроль границ')
+    for answer in boundary_answers:
+        item=boundaries[answer['item_id']];validate_annotation(answer,item,config,config['boundary_guideline_version'])
+        match=answer['label']==item['reference_label'] and answer['rule_id']==item['reference_rule']
+        if not match:raise ValueError('Не пройден пограничный контроль')
+        boundary.append({**item,'actual_label':answer['label'],'confidence':answer['confidence'],
+                         'rationale':answer['rationale'],'matches_rule_reference':match})
+    write_csv(root/'results/boundary_control.csv',boundary)
+    stats={'prepared_on':config['prepared_on'],'dataset_version':version,'guideline_version':guideline,'label_version':labels,'preprocessing_version':prep,
+           'raw_records':len(raw),'clean_records':len(clean),'excluded_records':len(removed),'pilot_records':len(items),
+           'annotation_answers':sum(len(x) for x in passes),'human_annotators':2,'independent_human_annotators':2,
+           'independence_basis':'student_confirmation_and_two_submitted_forms',
+           'human_agreement_criterion_met':not agreement['disagreements'] and all(r['human_verified'] for r in final),
+           'inter_annotator_agreement':agreement['agreement'],'expected_agreement':agreement['expected_agreement'],'cohen_kappa':agreement['cohen_kappa'],
+           'agreement':agreement,'pilot_classes':dict(Counter(r['final_label'] for r in final)),
+           'confidence_by_annotator':{p['annotator_id']:dict(Counter(r['confidence'] for r in rows)) for p,rows in zip(participants,passes)},
+           'pilot_corrected_labels':sum(r['final_label']!=r['label_a'] for r in final),
+           'disagreements':len(agreement['disagreements']),'quarantined_records':len(quarantine),
+           'human_verified_records':sum(r['human_verified'] for r in clean),'boundary_cases':len(boundary),
+           'boundary_reference_matches':sum(r['matches_rule_reference'] for r in boundary),
+           'ambiguous_boundary_cases':sum(r['actual_label']=='спорный' for r in boundary),
+           'boundary_control_type':'AI_rule_demonstration_not_human_agreement',
+           'input_fields':['title','description'],'vectorizer_train_documents':len(train),'vocabulary_size':len(vectorizer['vocabulary']),
+           'model_trained':False,'independent_evaluation_ready':False,'split_statistics':split_stats,'overlaps':overlaps}
     write_json(root/'results/annotation_statistics.json',stats)
-    write_csv(root/'results/split_statistics.csv',feature_stats)
-    write_csv(root/'results/split_overlaps.csv',overlaps)
-    write_json(root/'VERSION.json',{'dataset':version,'parent_dataset':parent_version,'source_dataset':source_version,'guideline':guideline_version,'labels':label_version,'preprocessing':preprocessing_version,
-                                   'created_on':prepared_on,'clean_sha256':hashlib.sha256((root/'data/clean.jsonl').read_bytes()).hexdigest(),
-                                   'prepare_code_sha256':hashlib.sha256((root/'prepare.py').read_bytes()).hexdigest(),
-                                   'input_manifest_sha256':hashlib.sha256((root/'input_hashes.json').read_bytes()).hexdigest()})
-    write_json(root/'results/agreement.json',{
-        'comparison':'initial_ai_vs_non_independent_ai_review',
-        'independent':False,'human_annotators':0,**agreement})
-    results=f'''# Результаты пилотной разметки
+    write_json(root/'results/agreement.json',{'comparison':'two_submitted_human_passes','annotator_a':participants[0]['annotator_id'],
+        'annotator_b':participants[1]['annotator_id'],'independence_basis':stats['independence_basis'],**agreement})
+    write_csv(root/'results/split_statistics.csv',split_stats);write_csv(root/'results/split_overlaps.csv',overlaps)
+    write_json(root/'VERSION.json',{'dataset':version,'parent_dataset':parent,'source_dataset':'1.1','guideline':guideline,
+        'labels':labels,'preprocessing':prep,'created_on':config['prepared_on'],
+        'clean_sha256':hashlib.sha256((root/'data/clean.jsonl').read_bytes()).hexdigest(),
+        'prepare_code_sha256':hashlib.sha256((root/'prepare.py').read_bytes()).hexdigest(),
+        'input_manifest_sha256':hashlib.sha256((root/'input_hashes.json').read_bytes()).hexdigest()})
+    render_reports(root,config,stats,final,participants)
+    print(json.dumps({'dataset':version,'pilot':len(items),'human_annotators':2,'agreement':agreement['agreement'],
+                      'cohen_kappa':agreement['cohen_kappa'],'clean':len(clean)},ensure_ascii=False,indent=2))
+    return stats
 
-Для пилота выбрал {len(initial)} train-карточек: по три каждого чернового класса, из обеих train-тем. Примеры инструкции в пилот не включал. Исходный проход ИИ сохранил без изменений в pilot_initial.csv. Отдельный повторный разбор от {prepared_on} записал в pilot_review.csv с новой цитатой и основанием для каждой карточки. Итоговая метка читается из этого файла, а не назначается равной исходной.
 
-{table([{'категория':c,'карточек':stats['pilot_classes'].get(c,0)} for c in CLASSES])}
+def render_reports(root, config, stats, final, participants):
+    version=config['dataset_version'];parent=config['parent_dataset_version'];guide=config['guideline_version'];prep=config['preprocessing_version']
+    summary=[{'Разметчик':p['annotator_id'],'Карточек':stats['pilot_records'],'Высокая уверенность':stats['confidence_by_annotator'][p['annotator_id']].get('высокая',0),'Средняя':stats['confidence_by_annotator'][p['annotator_id']].get('средняя',0)} for p in participants]
+    results=f'''# Результаты разметки
 
-## Совпадения и ограничения
-Совпали {agreement['matches']} из {agreement['n']} ответов: доля совпадений {agreement['agreement']:.4f}. Ожидаемое случайное совпадение: {agreement['expected_agreement']:.4f}. Каппа Коэна: {agreement['cohen_kappa']}. Изменённых меток после повторного разбора: {stats['pilot_corrected_labels']}. С черновыми категориями совпали {compatibility} из {len(final)} итогов.
+Разметку пилота выполнили Ерошенков Артём Олегович и Жуков Максим Андреевич. Каждый заполнил отдельный бланк на 12 одинаковых карточек по инструкции {guide}. Самостоятельность заполнения подтверждена участником проекта. Первичные ответы сохранил в исходных Word-файлах и отдельно извлёк в CSV, не исправляя категории, уверенность, цитаты и объяснения участников.
 
-Оба прохода выполнил ИИ-ассистент. При повторном разборе ему была доступна история проекта и исходные ответы; слепоты и независимости не было. Расчёт показал лишь согласованность этих проходов, а не согласие людей или правильность классов. При 12 синтетических карточках выводы особенно ограничены. Независимых человеческих разметчиков: 0. **Критерий «классы одинаково применяются разными людьми» не достигнут.**
+Для пилота использовал только train: по три карточки каждого исходного класса, из двух тем каждой категории. Примеры инструкции исключил. Три карточки с ответами, уже показанными в чате, заменил до передачи бланков. Старый ИИ-пилот сохранил в annotations/ai_history и в согласие людей не включал.
 
-## Журнал и спорные ответы
-Исходные, повторные и итоговые метки сохранил отдельно. В decision_log.csv указал решения и основания. Спорный ответ программа сохраняет; связанные формулировки темы попадают в quarantine.csv и не используются для обучения до разбора. При изменении класса также нужен пересмотр всех вариантов темы. В текущем повторном разборе карантин: {len(quarantine)} карточек. 
+{table(summary)}
 
-Шесть отдельных пограничных ситуаций сохранил вне набора; {stats['boundary_reference_matches']} ответов совпали с их учебными ожиданиями. B06 остался спорным: два равноправных действия нужно разделить. Ожидания и ответы подготовил тот же ИИ, поэтому это только контроль применения правил.
+## Согласие и итоговые метки
+Совпали {stats['agreement']['matches']} из {stats['pilot_records']} категорий. Доля совпадений: {stats['inter_annotator_agreement']:.4f}; ожидаемое случайное согласие: {stats['expected_agreement']:.4f}. Каппа Коэна: {stats['cohen_kappa']:.4f}. Расчёт: (1 - 0,25) / (1 - 0,25) = 1. По три метки каждого класса у обоих участников.
 
-## Проверка человеком
-Подготовил human_review_template.csv: только тексты, обезличенные ID и пустые поля ответа. Новому человеку нужно передать этот файл и инструкцию без прежних меток, mapping и истории проекта. Он заполняет ответы самостоятельно. После сохранения прохода нужно сопоставить метки по ID, рассчитать долю совпадений и каппу функцией agreement_report, разобрать каждый конфликт и записать финальные решения. Сравнение человека с ИИ нужно назвать именно так; для согласия двух людей потребуются два человеческих прохода. Сейчас эта проверка не проведена.
+Расхождений: {stats['disagreements']}. Исправлений после сопоставления: {stats['pilot_corrected_labels']}; карантин: {stats['quarantined_records']} карточек. Все 12 согласованных меток сохранил отдельно в pilot_final.csv, основания - в decision_log.csv. Итог получается из двух проходов: при совпадении принимается общая уверенная категория; при расхождении или спорном ответе сохраняются обе метки, а тема откладывается до отдельного человеческого разбора. Автоматического копирования первого ответа нет.
+
+В исходном бланке Жукова указано 06.12.2026. Уточнил фактическую дату заполнения: 13.12.2026. Исходник сохранил без изменения, уточнение записал в human_provenance.json. В учёте оба прохода датированы 13.12.2026.
+
+## Вывод и ограничения
+На этом пилоте два человека одинаково применили категории к 12 карточкам. Это подтверждает применимость инструкции на рассмотренных примерах, но не доказывает её универсальную надёжность: выборка мала, баланс задан искусственно, тексты синтетические. Остальные 36 карточек не проходили двойную человеческую разметку. Категории test не менял.
+
+Согласие людей относится к выбору меток в присланных бланках. Тексты карточек и первоначальная инструкция были подготовлены с помощью ИИ; извлечение ответов, расчёт статистики и оформление автоматизированы. Шесть прежних пограничных ситуаций, включая спорный B06, остались отдельным учебным контролем правил и не входят в показатель человеческого согласия.
 '''
     (root/'annotation_results.md').write_text(results,encoding='utf-8')
     card=f'''# Паспорт данных
 
-Набор: {version}, предыдущий: {parent_version}, исходный: {source_version}. Инструкция: {guideline_version}. Метки: {label_version}. Подготовка: {preprocessing_version}. Дата: {prepared_on}.
+Набор: {version}, предыдущий: {parent}, исходный: 1.1. Инструкция: {guide}. Метки: {config['label_version']}. Подготовка: {prep}. Дата: {config['prepared_on']}.
 
 ## Назначение и происхождение
-Подготовил данные для ML-классификации карточек видеопроизводства по title и description. Цель - определить одну из четырёх категорий: Подготовка, Монтаж, Моушн-графика, Экспорт. Тексты созданы с помощью ИИ 26 ноября 2026 года, источник S01; дефекты S02 добавлены искусственно. Исходный снимок и паспорт ЛР 5 сохранил в input. Реальных клиентских данных нет.
+Подготовил данные для ML-классификации карточек видеопроизводства. Вход - title и description; целевая категория - Подготовка, Монтаж, Моушн-графика или Экспорт. Тексты созданы с помощью ИИ 26 ноября 2026 года, источник S01; дефекты S02 добавлены искусственно. Реальных клиентских данных нет.
 
-## Состав и контроль меток
-Raw: {len(raw)}, clean: {len(clean)}. На исходной очистке исключил три дубля, две записи с неизвестными правами и одну без описания. Карантин после пересмотра: {len(quarantine)} карточек. В текущем выпуске осталось {len(set(r['source_group'] for r in clean))} тем; число формулировок каждой темы - три. Разделение задано до пилота.
+## Объём и разметка
+Raw: {stats['raw_records']}, clean: {stats['clean_records']}. Исключил три дубля, две записи с неизвестными правами и одну без описания. Осталось 16 тем по три формулировки. Тексты, категории и тематическое разделение сохранил.
 
-Повторно разобрал {len(final)} train-карточек. Исходные ответы ИИ сохранил отдельно от нового разбора; итог формируется по review, исправлений: {stats['pilot_corrected_labels']}. Совпадения проходов: {agreement['matches']}/{agreement['n']}, доля {agreement['agreement']:.4f}, каппа {agreement['cohen_kappa']}. Это зависимые ИИ-проходы с доступной историей, не согласие людей. Человеческих разметчиков не было; критерий одинакового применения классов разными людьми не достигнут. Остальные карточки не пересматривал. Все метки предварительные, human_verified=false; category_gold - унаследованное имя, не экспертный эталон.
+Пилот: 12 train-карточек, 24 ответа двух людей. Участники: Ерошенков Артём Олегович и Жуков Максим Андреевич. Заполнение ими подтверждено участником проекта. Первичные Word-файлы сохранены; CSV извлекаются воспроизводимо. Совпадения: {stats['agreement']['matches']}/12, доля {stats['inter_annotator_agreement']:.4f}, каппа {stats['cohen_kappa']:.4f}; расхождений {stats['disagreements']}. Для {stats['human_verified_records']} карточек указал human_verified=true и human_double_annotated; остальные 36 остались черновыми. category_gold - унаследованное имя поля, весь набор экспертным эталоном не стал.
 
-Спорный ответ сохраняется в журнале. Вся связанная тема остаётся вне обучаемого набора до разбора; изменение определения требует новой версии инструкции и проверки затронутых объектов. Шесть пограничных примеров, включая спорный B06, отделены от raw и clean.
+Состав пилота зафиксировал заранее. Три разобранные в чате карточки и примеры инструкции исключил. Старый ИИ-пилот архивировал отдельно. Уточнение даты Жукова сохранил в журнале происхождения, оригинал не менял.
 
-## Разделение и предобработка
-{table([{'Выборка':x['split'],'Карточек':x['cards'],'Тем':x['groups'],'Пилот':x['pilot_checked'],'Пустых векторов':x['empty_feature_vectors']} for x in feature_stats])}
+## Разделение и подготовка
+{table([{'Выборка':x['split'],'Карточек':x['cards'],'Тем':x['groups'],'Двойная разметка':x['pilot_checked']} for x in stats['split_statistics']])}
 
-Общих ID, тем и точных хешей между частями нет. Источник и группа происхождения общие, независимости по авторам нет. Test уже просматривался в EDA; его тексты и метки здесь не менял. Пилот и изменения касались только train.
+Общих ID, тем и точных хешей между частями нет. Источник и группа происхождения общие, независимости по авторам нет. Test ранее просматривался в EDA; его тексты и категории здесь не менял. В X оставил только название и описание. NFC, casefold и токенизация не обучаются. Словарь и IDF вычислил по {stats['vectorizer_train_documents']} train-документам; словарь: {stats['vocabulary_size']} слов. Validation и test преобразовал теми же весами. Классификатор в ЛР 6 не обучал.
 
-В признаки включил только title и description. NFC, casefold и токенизация не обучаются. Словарь и IDF вычислил по {len(train)} train-документам; словарь: {len(vectorizer['vocabulary'])} слов. Применил частоту слова, IDF log((1+n_train)/(1+df_train))+1 и L2-нормирование. Validation и test преобразовал неизменными весами. Классификатор в ЛР 6 не обучал: результат этой работы - данные для дальнейшего ML-baseline.
+Спорная метка сохраняется в журнале; связанная тема не используется для обучения до разбора. Изменение категории требует проверки всех вариантов темы, изменение определения - новой версии инструкции. В текущем выпуске карантин пуст. Шесть пограничных примеров отделены от raw и clean и не являются человеческой двойной разметкой.
 
-## Права и границы применения
-Допуск: demo_allowed, no_open_license, educational_bundle_only; открытая лицензия не объявлена. Набор синтетический и русскоязычный, баланс искусственный, оценочные части малы. Надёжность на реальных архивах не проверена. Версии и хеши: VERSION.json, input_hashes.json. Подготовка: python prepare.py; проверки: python test_preprocessing.py. Результат: clean, split_manifest, vectorizer и features со статусами предварительной разметки.
+## Допуск и ограничения
+Допуск: demo_allowed, no_open_license, educational_bundle_only. Открытая лицензия не объявлена. Набор синтетический и русскоязычный, баланс искусственный, пилот и тест малы. Полное согласие на 12 примерах не гарантирует правильность на реальных архивах. Версии и хеши: VERSION.json, input_hashes.json.
 '''
     (root/'data_card.md').write_text(card,encoding='utf-8')
-    print(json.dumps({'dataset_version':version,'clean':len(clean),'pilot':len(final),'boundary_cases':len(boundary_result),
-                      'train_documents_for_idf':len(train),'vocabulary_size':len(vectorizer['vocabulary']),
-                      'independent_human_annotators':0},ensure_ascii=False,indent=2))
-    return stats
 
 
 if __name__=='__main__':

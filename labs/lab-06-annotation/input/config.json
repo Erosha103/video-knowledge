@@ -1,9 +1,9 @@
 {
-  "dataset_version": "2.0.2",
-  "parent_dataset_version": "2.0.1",
+  "dataset_version": "2.1.0",
+  "parent_dataset_version": "2.0.2",
   "guideline_version": "1.1",
-  "label_version": "1.1",
-  "preprocessing_version": "1.0.2",
+  "label_version": "2.0",
+  "preprocessing_version": "1.1.0",
   "prepared_on": "2026-12-13",
   "model_input_fields": [
     "title",
@@ -37,12 +37,26 @@
   "tf": "raw_count",
   "idf": "log((1 + n_train)/(1 + df_train)) + 1",
   "norm": "l2",
-  "agreement_method": "non_independent_ai_initial_vs_review",
-  "independent_human_annotation": false,
+  "agreement_method": "two_submitted_human_passes",
+  "independent_human_annotation": true,
   "source_dataset_version": "1.1",
   "pilot_per_class": 3,
   "pilot_groups_per_class": 2,
   "initial_guideline_version": "1.0",
   "boundary_guideline_version": "1.0",
-  "human_agreement_criterion_met": false
+  "human_agreement_criterion_met": true,
+  "human_pilot_card_ids": [
+    "VK040",
+    "VK026",
+    "VK042",
+    "VK004",
+    "VK002",
+    "VK014",
+    "VK017",
+    "VK037",
+    "VK028",
+    "VK030",
+    "VK013",
+    "VK001"
+  ]
 }

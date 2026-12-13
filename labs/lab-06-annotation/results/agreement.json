@@ -1,23 +1,24 @@
 {
-  "comparison": "initial_ai_vs_non_independent_ai_review",
-  "independent": false,
-  "human_annotators": 0,
+  "comparison": "two_submitted_human_passes",
+  "annotator_a": "Ерошенков Артём Олегович",
+  "annotator_b": "Жуков Максим Андреевич",
+  "independence_basis": "student_confirmation_and_two_submitted_forms",
   "n": 12,
   "matches": 12,
   "agreement": 1.0,
   "expected_agreement": 0.25,
   "cohen_kappa": 1.0,
   "left_counts": {
-    "Монтаж": 3,
     "Экспорт": 3,
     "Моушн-графика": 3,
-    "Подготовка": 3
+    "Подготовка": 3,
+    "Монтаж": 3
   },
   "right_counts": {
-    "Монтаж": 3,
     "Экспорт": 3,
     "Моушн-графика": 3,
-    "Подготовка": 3
+    "Подготовка": 3,
+    "Монтаж": 3
   },
   "disagreements": []
 }

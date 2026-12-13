@@ -1,57 +1,65 @@
 {
   "prepared_on": "2026-12-13",
-  "dataset_version": "2.0.2",
+  "dataset_version": "2.1.0",
   "guideline_version": "1.1",
-  "label_version": "1.1",
-  "preprocessing_version": "1.0.2",
+  "label_version": "2.0",
+  "preprocessing_version": "1.1.0",
   "raw_records": 54,
   "clean_records": 48,
   "excluded_records": 6,
   "pilot_records": 12,
-  "pilot_classes": {
-    "Монтаж": 3,
-    "Экспорт": 3,
-    "Моушн-графика": 3,
-    "Подготовка": 3
-  },
-  "pilot_confidence": {
-    "высокая": 10,
-    "средняя": 2
-  },
-  "pilot_corrected_labels": 0,
-  "matches_inherited_draft_labels": 12,
-  "boundary_cases": 6,
-  "boundary_reference_matches": 6,
-  "ambiguous_boundary_cases": 1,
-  "independent_human_annotators": 0,
-  "annotator_type": "AI_assistant",
-  "human_agreement_criterion_met": false,
-  "inter_annotator_agreement": null,
-  "cohen_kappa": null,
-  "ai_review_agreement": {
+  "annotation_answers": 24,
+  "human_annotators": 2,
+  "independent_human_annotators": 2,
+  "independence_basis": "student_confirmation_and_two_submitted_forms",
+  "human_agreement_criterion_met": true,
+  "inter_annotator_agreement": 1.0,
+  "expected_agreement": 0.25,
+  "cohen_kappa": 1.0,
+  "agreement": {
     "n": 12,
     "matches": 12,
     "agreement": 1.0,
     "expected_agreement": 0.25,
     "cohen_kappa": 1.0,
     "left_counts": {
-      "Монтаж": 3,
       "Экспорт": 3,
       "Моушн-графика": 3,
-      "Подготовка": 3
+      "Подготовка": 3,
+      "Монтаж": 3
     },
     "right_counts": {
-      "Монтаж": 3,
       "Экспорт": 3,
       "Моушн-графика": 3,
-      "Подготовка": 3
+      "Подготовка": 3,
+      "Монтаж": 3
     },
     "disagreements": []
   },
-  "review_is_independent": false,
+  "pilot_classes": {
+    "Экспорт": 3,
+    "Моушн-графика": 3,
+    "Подготовка": 3,
+    "Монтаж": 3
+  },
+  "confidence_by_annotator": {
+    "Ерошенков Артём Олегович": {
+      "высокая": 11,
+      "средняя": 1
+    },
+    "Жуков Максим Андреевич": {
+      "высокая": 11,
+      "средняя": 1
+    }
+  },
+  "pilot_corrected_labels": 0,
+  "disagreements": 0,
   "quarantined_records": 0,
-  "quarantined_groups": 0,
-  "control_method": "non_independent_ai_initial_vs_review",
+  "human_verified_records": 12,
+  "boundary_cases": 6,
+  "boundary_reference_matches": 6,
+  "ambiguous_boundary_cases": 1,
+  "boundary_control_type": "AI_rule_demonstration_not_human_agreement",
   "input_fields": [
     "title",
     "description"

@@ -1,0 +1,49 @@
+{
+  "received_on": "2026-12-13",
+  "form_prepared_on": "2026-12-13",
+  "guideline_version": "1.1",
+  "declared_independent_human_annotation": true,
+  "declaration_basis": "Пользователь подтвердил заполнение двумя участниками в ответ на вопрос о самостоятельности, чужих ответах и готовых ответах ИИ.",
+  "date_correction_confirmed_by_user": true,
+  "participants": [
+    {
+      "annotator_id": "Ерошенков Артём Олегович",
+      "annotator_type": "human",
+      "source_document": "annotations/source_documents/Eroshenkov_Artem_LR6_original.docx",
+      "source_sha256": "312785024640c0df915beea1df53af1ac7e1ea49c69245decfe6d9c0933f4dfc",
+      "source_date": "2026-12-13",
+      "annotation_date": "2026-12-13",
+      "date_correction": ""
+    },
+    {
+      "annotator_id": "Жуков Максим Андреевич",
+      "annotator_type": "human",
+      "source_document": "annotations/source_documents/Zhukov_Maksim_LR6_original.docx",
+      "source_sha256": "bb750e695cdaab0517cf2db90cf0805d2200de6d7442b9c7f727b4318dfe1832",
+      "source_date": "2026-12-06",
+      "annotation_date": "2026-12-13",
+      "date_correction": "Дата 13.12.2026 подтверждена пользователем в чате; исходный документ сохранён без изменений."
+    }
+  ],
+  "replaced_exposed_items": [
+    "P06B36CE8",
+    "P24B305A4",
+    "P3D307529"
+  ],
+  "selection_fixed_before_receiving_forms": true,
+  "selection_card_ids": [
+    "VK040",
+    "VK026",
+    "VK042",
+    "VK004",
+    "VK002",
+    "VK014",
+    "VK017",
+    "VK037",
+    "VK028",
+    "VK030",
+    "VK013",
+    "VK001"
+  ],
+  "text_origin": "AI-generated synthetic educational cards; human annotation does not change text origin"
+}

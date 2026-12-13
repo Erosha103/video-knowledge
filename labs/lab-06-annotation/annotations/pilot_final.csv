@@ -1,13 +1,13 @@
-item_id,label,confidence,rule_id,evidence,rationale,annotator_id,annotator_type,guideline_version,annotation_date,card_id,initial_label,review_label,final_label,final_status,human_verified
-P06B36CE8,Монтаж,высокая,R2,реакция не меняет смысл ответа,"Выбор реакции слушателя меняет монтаж диалога, а не сценарий.",ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK016,Монтаж,Монтаж,Монтаж,provisional_ai_reviewed,False
-P24B305A4,Экспорт,высокая,R4,в настройках вывода,Основное действие - настройка вывода и проверка отрендеренного файла.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK038,Экспорт,Экспорт,Экспорт,provisional_ai_reviewed,False
-P3D307529,Моушн-графика,высокая,R3,объект вращается вокруг этого края,Изменяется геометрия движения графического слоя; готовый файл не проверяется.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK025,Моушн-графика,Моушн-графика,Моушн-графика,provisional_ai_reviewed,False
-P5B94A656,Подготовка,высокая,R1,Для каждого блока запиши один тезис,Составляется структура будущего рассказа до монтажа.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK004,Подготовка,Подготовка,Подготовка,provisional_ai_reviewed,False
-P63A92121,Моушн-графика,высокая,R3,проверь траекторию на нескольких положениях,"Выбор точки вращения относится к анимации слоя, хотя выполняется до задания вращения.",ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK026,Моушн-графика,Моушн-графика,Моушн-графика,provisional_ai_reviewed,False
-P7E5D1962,Экспорт,средняя,R4,После сохранения наложи файл,Прозрачность проверяется у передаваемого файла. Создание движения здесь не описано.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK040,Экспорт,Экспорт,Экспорт,provisional_ai_reviewed,False
-P7F9906FD,Монтаж,средняя,R2,под начало следующей реплики,Меняется перекрытие планов и звука на стыке. Проверка синхронизации относится к этому монтажному действию.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK014,Монтаж,Монтаж,Монтаж,provisional_ai_reviewed,False
-P8C30A284,Подготовка,высокая,R1,Согласуй одну основную мысль,Сначала определяются аудитория и требования к будущему ролику.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK001,Подготовка,Подготовка,Подготовка,provisional_ai_reviewed,False
-P98160C2B,Монтаж,высокая,R2,Подбери величину перекрытия,Настраивается переход звука между двумя видеопланами.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK013,Монтаж,Монтаж,Монтаж,provisional_ai_reviewed,False
-PAD5326BB,Подготовка,высокая,R1,"материалы, которые предоставит заказчик","Фиксируются бриф и материалы, а не изменяется готовая последовательность.",ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK002,Подготовка,Подготовка,Подготовка,provisional_ai_reviewed,False
-PDDCF7E12,Экспорт,высокая,R4,Открой результат,Частота кадров и движение проверяются на этапе выдачи результата.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK037,Экспорт,Экспорт,Экспорт,provisional_ai_reviewed,False
-PEC5679E4,Моушн-графика,высокая,R3,проведи графический объект немного дальше конечной точки,Настраиваются возврат и остановка анимированного объекта.,ai_assistant_review_20261213,AI_assistant,1.1,2026-12-13,VK028,Моушн-графика,Моушн-графика,Моушн-графика,provisional_ai_reviewed,False
+item_id,card_id,label_a,label_b,final_label,human_verified,final_status,decision_method,reason,guideline_version,label_version
+HA5D28ED8,VK040,Экспорт,Экспорт,Экспорт,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H065F56CF,VK026,Моушн-графика,Моушн-графика,Моушн-графика,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H9706DE80,VK042,Экспорт,Экспорт,Экспорт,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+HE7D9A058,VK004,Подготовка,Подготовка,Подготовка,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H682F42BA,VK002,Подготовка,Подготовка,Подготовка,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H85A5E3F6,VK014,Монтаж,Монтаж,Монтаж,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+HD291A248,VK017,Монтаж,Монтаж,Монтаж,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H02740061,VK037,Экспорт,Экспорт,Экспорт,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+HACE9654A,VK028,Моушн-графика,Моушн-графика,Моушн-графика,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H4AF48CB6,VK030,Моушн-графика,Моушн-графика,Моушн-графика,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+HCC4DEA12,VK013,Монтаж,Монтаж,Монтаж,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
+H23F8EF85,VK001,Подготовка,Подготовка,Подготовка,True,human_pilot_confirmed,two_human_labels_agree,Совпали две самостоятельные человеческие метки.,1.1,2.0
