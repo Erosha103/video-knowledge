@@ -1,12 +1,12 @@
 {
-  "dataset": "2.0.1",
-  "parent_dataset": "2.0",
+  "dataset": "2.0.2",
+  "parent_dataset": "2.0.1",
   "source_dataset": "1.1",
-  "guideline": "1.0",
-  "labels": "1.0",
-  "preprocessing": "1.0.1",
-  "created_on": "2026-12-02",
-  "clean_sha256": "d693cba0303a39c5c283767189d210d6bd7f494f2489bb8535fe138e4b35ff95",
-  "prepare_code_sha256": "edaff3266fd8cb565cd07f8cea73ffb931bbf11d426ab93bddf971661c4995e5",
-  "input_manifest_sha256": "2e1567f1937dce96fc3486140987e12be573e70b0f93a4e362a5fd010e3dc49d"
+  "guideline": "1.1",
+  "labels": "1.1",
+  "preprocessing": "1.0.2",
+  "created_on": "2026-12-13",
+  "clean_sha256": "7a090a9c73c24cbd8105efd60d7571029d9b454841266256265ade8905670bdf",
+  "prepare_code_sha256": "f8826e43957184d01d7d36e7b2c6353fc2b972e9cffdfabce45bceb3d36a7e46",
+  "input_manifest_sha256": "2100c5f47980976eeae1e554c9f5cc3566503b0fa366018ad83e7d96e891a9f6"
 }

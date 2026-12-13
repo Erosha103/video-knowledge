@@ -1,0 +1,23 @@
+{
+  "comparison": "initial_ai_vs_non_independent_ai_review",
+  "independent": false,
+  "human_annotators": 0,
+  "n": 12,
+  "matches": 12,
+  "agreement": 1.0,
+  "expected_agreement": 0.25,
+  "cohen_kappa": 1.0,
+  "left_counts": {
+    "Монтаж": 3,
+    "Экспорт": 3,
+    "Моушн-графика": 3,
+    "Подготовка": 3
+  },
+  "right_counts": {
+    "Монтаж": 3,
+    "Экспорт": 3,
+    "Моушн-графика": 3,
+    "Подготовка": 3
+  },
+  "disagreements": []
+}

@@ -1,9 +1,9 @@
 {
-  "prepared_on": "2026-12-02",
-  "dataset_version": "2.0.1",
-  "guideline_version": "1.0",
-  "label_version": "1.0",
-  "preprocessing_version": "1.0.1",
+  "prepared_on": "2026-12-13",
+  "dataset_version": "2.0.2",
+  "guideline_version": "1.1",
+  "label_version": "1.1",
+  "preprocessing_version": "1.0.2",
   "raw_records": 54,
   "clean_records": 48,
   "excluded_records": 6,
@@ -25,9 +25,33 @@
   "ambiguous_boundary_cases": 1,
   "independent_human_annotators": 0,
   "annotator_type": "AI_assistant",
+  "human_agreement_criterion_met": false,
   "inter_annotator_agreement": null,
   "cohen_kappa": null,
-  "control_method": "alternative_rule_evidence_boundary_control",
+  "ai_review_agreement": {
+    "n": 12,
+    "matches": 12,
+    "agreement": 1.0,
+    "expected_agreement": 0.25,
+    "cohen_kappa": 1.0,
+    "left_counts": {
+      "Монтаж": 3,
+      "Экспорт": 3,
+      "Моушн-графика": 3,
+      "Подготовка": 3
+    },
+    "right_counts": {
+      "Монтаж": 3,
+      "Экспорт": 3,
+      "Моушн-графика": 3,
+      "Подготовка": 3
+    },
+    "disagreements": []
+  },
+  "review_is_independent": false,
+  "quarantined_records": 0,
+  "quarantined_groups": 0,
+  "control_method": "non_independent_ai_initial_vs_review",
   "input_fields": [
     "title",
     "description"
