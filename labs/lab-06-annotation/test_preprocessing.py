@@ -109,12 +109,42 @@ def run_checks(root=ROOT):
             assert len(project.read_csv(tmp/'annotations/quarantine.csv'))==3
             changed=project.read_jsonl(tmp/'data/clean.jsonl');assert len(changed)==45
             assert [r for r in changed if r['split']!='train']==[r for r in clean if r['split']!='train']
+            state=json.loads((tmp/'results/annotation_statistics.json').read_text())
+            assert state['pilot_corrected_labels']==0 and state['pending_pilot_cases']==1
+            report=(tmp/'annotation_results.md').read_text();card=(tmp/'data_card.md').read_text()
+            expected_formula=('Расчёт: (0,9167 - 0,2292) / (1 - 0,2292) = 0,8919.' if label=='спорный' else 'Расчёт: (0,9167 - 0,2500) / (1 - 0,2500) = 0,8889.')
+            assert expected_formula in report
+            assert 'из них 11 с уверенной категорией' in report
+            assert 'Совпали 11 из 12' in report and 'Все 12 согласованных' not in report
+            assert 'В карантине: 3 карточек' in card and 'осталось 15 тем' in card
+            assert '35 карточек в clean остались без двойной человеческой проверки' in card
         record('ambiguous_human_answer_is_logged_and_quarantined' if label=='спорный' else 'human_disagreement_preserves_both_labels_without_copying_first')
+    record('reports_follow_actual_metrics_conflicts_and_quarantine')
     second=project.read_csv(root/'annotations/Zhukov_Maksim_LR6_initial.csv')[0]
     decision=dict(second,label='Монтаж',rule_id='R2',rationale='Искусственное решение только для проверки смены метки.')
     assert project.resolve_pair(annotation,second,decision)['final_label']=='Монтаж'
     expect_error(lambda:project.resolve_pair(annotation,second,dict(decision,annotator_type='AI_assistant')),'человеком')
     record('separate_human_adjudication_can_change_the_final_label')
+    with TemporaryDirectory(prefix='lab6-human-resolution-') as name:
+        tmp=Path(name)/'bundle';shutil.copytree(root,tmp);change_form(tmp,'Монтаж','средняя')
+        decision=dict(annotation,rationale='Искусственный тест: принято решение первого участника после разбора конфликта.')
+        project.write_csv(tmp/'annotations/human_adjudication.csv',[decision]);refresh_hashes(tmp)
+        with redirect_stdout(io.StringIO()):project.prepare(tmp)
+        state=json.loads((tmp/'results/annotation_statistics.json').read_text())
+        assert state['pilot_corrected_labels']==1 and state['pending_pilot_cases']==0
+        assert state['corrections_relative_to_first_pass']==0 and state['corrections_relative_to_second_pass']==1
+        assert state['quarantined_records']==0
+    record('correction_of_second_pass_is_counted_after_human_resolution')
+    with TemporaryDirectory(prefix='lab6-undefined-report-') as name:
+        tmp=Path(name);state=copy.deepcopy(stats)
+        state.update(cohen_kappa=None,expected_agreement=1.0)
+        state['agreement']['left_counts']={project.CLASSES[0]:12}
+        state['agreement']['right_counts']={project.CLASSES[0]:12}
+        project.render_reports(tmp,config,state,final,provenance['participants'])
+        report=(tmp/'annotation_results.md').read_text();card=(tmp/'data_card.md').read_text()
+        assert 'Каппа Коэна: не определена' in report and 'знаменатель равен нулю' in report
+        assert 'каппа не определена' in card
+    record('undefined_kappa_is_explained_in_generated_reports')
     with TemporaryDirectory(prefix='lab6-source-integrity-') as name:
         tmp=Path(name)/'bundle';shutil.copytree(root,tmp)
         path=tmp/provenance['participants'][0]['source_document'];path.write_bytes(path.read_bytes()+b'test')

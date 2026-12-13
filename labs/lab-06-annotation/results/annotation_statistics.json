@@ -1,9 +1,9 @@
 {
   "prepared_on": "2026-12-13",
-  "dataset_version": "2.1.0",
+  "dataset_version": "2.1.1",
   "guideline_version": "1.1",
   "label_version": "2.0",
-  "preprocessing_version": "1.1.0",
+  "preprocessing_version": "1.1.1",
   "raw_records": 54,
   "clean_records": 48,
   "excluded_records": 6,
@@ -53,6 +53,9 @@
     }
   },
   "pilot_corrected_labels": 0,
+  "corrections_relative_to_first_pass": 0,
+  "corrections_relative_to_second_pass": 0,
+  "pending_pilot_cases": 0,
   "disagreements": 0,
   "quarantined_records": 0,
   "human_verified_records": 12,

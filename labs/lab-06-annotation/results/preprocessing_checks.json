@@ -60,7 +60,19 @@
     "result": "passed"
   },
   {
+    "check": "reports_follow_actual_metrics_conflicts_and_quarantine",
+    "result": "passed"
+  },
+  {
     "check": "separate_human_adjudication_can_change_the_final_label",
+    "result": "passed"
+  },
+  {
+    "check": "correction_of_second_pass_is_counted_after_human_resolution",
+    "result": "passed"
+  },
+  {
+    "check": "undefined_kappa_is_explained_in_generated_reports",
     "result": "passed"
   },
   {

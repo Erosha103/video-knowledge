@@ -327,7 +327,10 @@ def prepare(root=ROOT):
            'inter_annotator_agreement':agreement['agreement'],'expected_agreement':agreement['expected_agreement'],'cohen_kappa':agreement['cohen_kappa'],
            'agreement':agreement,'pilot_classes':dict(Counter(r['final_label'] for r in final)),
            'confidence_by_annotator':{p['annotator_id']:dict(Counter(r['confidence'] for r in rows)) for p,rows in zip(participants,passes)},
-           'pilot_corrected_labels':sum(r['final_label']!=r['label_a'] for r in final),
+           'pilot_corrected_labels':sum(r['final_label']!='спорный' and (r['final_label']!=r['label_a'] or r['final_label']!=r['label_b']) for r in final),
+           'corrections_relative_to_first_pass':sum(r['final_label']!='спорный' and r['final_label']!=r['label_a'] for r in final),
+           'corrections_relative_to_second_pass':sum(r['final_label']!='спорный' and r['final_label']!=r['label_b'] for r in final),
+           'pending_pilot_cases':sum(r['final_label']=='спорный' for r in final),
            'disagreements':len(agreement['disagreements']),'quarantined_records':len(quarantine),
            'human_verified_records':sum(r['human_verified'] for r in clean),'boundary_cases':len(boundary),
            'boundary_reference_matches':sum(r['matches_rule_reference'] for r in boundary),
@@ -352,24 +355,38 @@ def prepare(root=ROOT):
 
 def render_reports(root, config, stats, final, participants):
     version=config['dataset_version'];parent=config['parent_dataset_version'];guide=config['guideline_version'];prep=config['preprocessing_version']
-    summary=[{'Разметчик':p['annotator_id'],'Карточек':stats['pilot_records'],'Высокая уверенность':stats['confidence_by_annotator'][p['annotator_id']].get('высокая',0),'Средняя':stats['confidence_by_annotator'][p['annotator_id']].get('средняя',0)} for p in participants]
+    n=stats['pilot_records'];matches=stats['agreement']['matches'];kept=stats['clean_records']
+    human_checked=stats['human_verified_records'];not_checked=kept-human_checked
+    topics=sum(r['groups'] for r in stats['split_statistics'])
+    resolved=sum(r['final_label']!='спорный' for r in final)
+    participant_names=' и '.join(p['annotator_id'] for p in participants)
+    def number(value):return f'{value:.4f}'.replace('.',',')
+    kappa=stats['cohen_kappa'];kappa_text=number(kappa) if kappa is not None else 'не определена'
+    observed=number(stats['inter_annotator_agreement']);expected=number(stats['expected_agreement'])
+    formula=(f'Расчёт: ({observed} - {expected}) / (1 - {expected}) = {kappa_text}.' if kappa is not None
+             else 'Каппа не определена: ожидаемое согласие равно 1, знаменатель равен нулю.')
+    counts_a=stats['agreement']['left_counts'];counts_b=stats['agreement']['right_counts']
+    balanced=(set(counts_a)==set(CLASSES) and counts_a==counts_b and len(set(counts_a.values()))==1)
+    frequency_text=(f'У обоих участников по {next(iter(counts_a.values()))} метки каждого класса.' if balanced
+                    else 'Частоты классов каждого участника записал в results/agreement.json.')
+    summary=[{'Разметчик':p['annotator_id'],'Карточек':n,'Высокая уверенность':stats['confidence_by_annotator'][p['annotator_id']].get('высокая',0),'Средняя':stats['confidence_by_annotator'][p['annotator_id']].get('средняя',0)} for p in participants]
     results=f'''# Результаты разметки
 
-Разметку пилота выполнили Ерошенков Артём Олегович и Жуков Максим Андреевич. Каждый заполнил отдельный бланк на 12 одинаковых карточек по инструкции {guide}. Самостоятельность заполнения подтверждена участником проекта. Первичные ответы сохранил в исходных Word-файлах и отдельно извлёк в CSV, не исправляя категории, уверенность, цитаты и объяснения участников.
+Разметку пилота выполнили {participant_names}. Каждый заполнил отдельный бланк на {n} одинаковых карточек по инструкции {guide}. Самостоятельность заполнения подтверждена участником проекта. Первичные ответы сохранил в исходных Word-файлах и отдельно извлёк в CSV, не исправляя категории, уверенность, цитаты и объяснения участников.
 
 Для пилота использовал только train: по три карточки каждого исходного класса, из двух тем каждой категории. Примеры инструкции исключил. Три карточки с ответами, уже показанными в чате, заменил до передачи бланков. Старый ИИ-пилот сохранил в annotations/ai_history и в согласие людей не включал.
 
 {table(summary)}
 
 ## Согласие и итоговые метки
-Совпали {stats['agreement']['matches']} из {stats['pilot_records']} категорий. Доля совпадений: {stats['inter_annotator_agreement']:.4f}; ожидаемое случайное согласие: {stats['expected_agreement']:.4f}. Каппа Коэна: {stats['cohen_kappa']:.4f}. Расчёт: (1 - 0,25) / (1 - 0,25) = 1. По три метки каждого класса у обоих участников.
+Совпали {matches} из {n} категорий. Доля совпадений: {observed}; ожидаемое случайное согласие: {expected}. Каппа Коэна: {kappa_text}. {formula} {frequency_text}
 
-Расхождений: {stats['disagreements']}. Исправлений после сопоставления: {stats['pilot_corrected_labels']}; карантин: {stats['quarantined_records']} карточек. Все 12 согласованных меток сохранил отдельно в pilot_final.csv, основания - в decision_log.csv. Итог получается из двух проходов: при совпадении принимается общая уверенная категория; при расхождении или спорном ответе сохраняются обе метки, а тема откладывается до отдельного человеческого разбора. Автоматического копирования первого ответа нет.
+Расхождений: {stats['disagreements']}. Карточек с исправлением исходной метки после разбора: {stats['pilot_corrected_labels']}; нерешённых случаев: {stats['pending_pilot_cases']}; карантин: {stats['quarantined_records']} карточек. В pilot_final.csv записал {len(final)} итоговых записей, из них {resolved} с уверенной категорией; основания - в decision_log.csv. При совпадении принимается общая уверенная категория. При расхождении или спорном ответе сохраняются обе метки, а тема откладывается до отдельного человеческого разбора.
 
 В исходном бланке Жукова указано 06.12.2026. Уточнил фактическую дату заполнения: 13.12.2026. Исходник сохранил без изменения, уточнение записал в human_provenance.json. В учёте оба прохода датированы 13.12.2026.
 
 ## Вывод и ограничения
-На этом пилоте два человека одинаково применили категории к 12 карточкам. Это подтверждает применимость инструкции на рассмотренных примерах, но не доказывает её универсальную надёжность: выборка мала, баланс задан искусственно, тексты синтетические. Остальные 36 карточек не проходили двойную человеческую разметку. Категории test не менял.
+На этом пилоте совпали {matches} из {n} решений двух участников. Результат относится к рассмотренным примерам: выборка мала, баланс задан искусственно, тексты синтетические. В текущем clean осталось {not_checked} карточек без двойной человеческой проверки; число нерешённых случаев в пилоте - {stats['pending_pilot_cases']}. Категории test не менял.
 
 Согласие людей относится к выбору меток в присланных бланках. Тексты карточек и первоначальная инструкция были подготовлены с помощью ИИ; извлечение ответов, расчёт статистики и оформление автоматизированы. Шесть прежних пограничных ситуаций, включая спорный B06, остались отдельным учебным контролем правил и не входят в показатель человеческого согласия.
 '''
@@ -382,9 +399,9 @@ def render_reports(root, config, stats, final, participants):
 Подготовил данные для ML-классификации карточек видеопроизводства. Вход - title и description; целевая категория - Подготовка, Монтаж, Моушн-графика или Экспорт. Тексты созданы с помощью ИИ 26 ноября 2026 года, источник S01; дефекты S02 добавлены искусственно. Реальных клиентских данных нет.
 
 ## Объём и разметка
-Raw: {stats['raw_records']}, clean: {stats['clean_records']}. Исключил три дубля, две записи с неизвестными правами и одну без описания. Осталось 16 тем по три формулировки. Тексты, категории и тематическое разделение сохранил.
+Raw: {stats['raw_records']}, clean: {kept}. На исходной очистке исключил три дубля, две записи с неизвестными правами и одну без описания. Карантин после проверки меток: {stats['quarantined_records']} карточек. В clean осталось {topics} тем по три формулировки. Тексты и тематическое разделение сохранил.
 
-Пилот: 12 train-карточек, 24 ответа двух людей. Участники: Ерошенков Артём Олегович и Жуков Максим Андреевич. Заполнение ими подтверждено участником проекта. Первичные Word-файлы сохранены; CSV извлекаются воспроизводимо. Совпадения: {stats['agreement']['matches']}/12, доля {stats['inter_annotator_agreement']:.4f}, каппа {stats['cohen_kappa']:.4f}; расхождений {stats['disagreements']}. Для {stats['human_verified_records']} карточек указал human_verified=true и human_double_annotated; остальные 36 остались черновыми. category_gold - унаследованное имя поля, весь набор экспертным эталоном не стал.
+Пилот: {n} train-карточек, {stats['annotation_answers']} ответа двух людей. Участники: {participant_names}. Заполнение ими подтверждено участником проекта. Первичные Word-файлы сохранены; CSV извлекаются воспроизводимо. Совпадения: {matches}/{n}, доля {observed}, каппа {kappa_text}; расхождений {stats['disagreements']}. Для {human_checked} карточек указал human_verified=true и human_double_annotated; {not_checked} карточек в clean остались без двойной человеческой проверки. category_gold - унаследованное имя поля, весь набор экспертным эталоном не стал.
 
 Состав пилота зафиксировал заранее. Три разобранные в чате карточки и примеры инструкции исключил. Старый ИИ-пилот архивировал отдельно. Уточнение даты Жукова сохранил в журнале происхождения, оригинал не менял.
 
@@ -393,10 +410,10 @@ Raw: {stats['raw_records']}, clean: {stats['clean_records']}. Исключил �
 
 Общих ID, тем и точных хешей между частями нет. Источник и группа происхождения общие, независимости по авторам нет. Test ранее просматривался в EDA; его тексты и категории здесь не менял. В X оставил только название и описание. NFC, casefold и токенизация не обучаются. Словарь и IDF вычислил по {stats['vectorizer_train_documents']} train-документам; словарь: {stats['vocabulary_size']} слов. Validation и test преобразовал теми же весами. Классификатор в ЛР 6 не обучал.
 
-Спорная метка сохраняется в журнале; связанная тема не используется для обучения до разбора. Изменение категории требует проверки всех вариантов темы, изменение определения - новой версии инструкции. В текущем выпуске карантин пуст. Шесть пограничных примеров отделены от raw и clean и не являются человеческой двойной разметкой.
+Спорная метка сохраняется в журнале; связанная тема не используется для обучения до разбора. Изменение категории требует проверки всех вариантов темы, изменение определения - новой версии инструкции. В карантине: {stats['quarantined_records']} карточек. Шесть пограничных примеров отделены от raw и clean и не являются человеческой двойной разметкой.
 
 ## Допуск и ограничения
-Допуск: demo_allowed, no_open_license, educational_bundle_only. Открытая лицензия не объявлена. Набор синтетический и русскоязычный, баланс искусственный, пилот и тест малы. Полное согласие на 12 примерах не гарантирует правильность на реальных архивах. Версии и хеши: VERSION.json, input_hashes.json.
+Допуск: demo_allowed, no_open_license, educational_bundle_only. Открытая лицензия не объявлена. Набор синтетический и русскоязычный, баланс искусственный, пилот и тест малы. Согласие в пилоте не гарантирует правильность на реальных архивах. Версии и хеши: VERSION.json, input_hashes.json.
 '''
     (root/'data_card.md').write_text(card,encoding='utf-8')
 
